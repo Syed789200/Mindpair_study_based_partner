@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Contact MindPair{% endblock %}
+{% block content %}
+<div class="hero">
+	<h2>Contact Us</h2>
+	<p>Get in touch with our team for support and inquiries</p>
+</div>
+
+<div class="grid">
+	<div class="card">
+		<div class="content">
+			<h3>📧 Email Support</h3>
+			<p><strong>General Inquiries:</strong> support@mindpair.com</p>
+			<p><strong>Technical Support:</strong> tech@mindpair.com</p>
+			<p><strong>Partnership:</strong> partners@mindpair.com</p>
+		</div>
+	</div>
+	
+	<div class="card">
+		<div class="content">
+			<h3>📞 Phone Support</h3>
+			<p><strong>Student Support:</strong> +1 (555) 123-4567</p>
+			<p><strong>Hours:</strong> Monday - Friday, 9 AM - 6 PM</p>
+			<p><strong>Emergency:</strong> Available 24/7 for urgent issues</p>
+		</div>
+	</div>
+	
+	<div class="card">
+		<div class="content">
+			<h3>📍 Office Location</h3>
+			<p><strong>Address:</strong><br>
+			123 Education Street<br>
+			Tech City, TC 12345<br>
+			United States</p>
+		</div>
+	</div>
+</div>
+
+<div class="form" style="max-width: 800px;">
+	<h2 style="text-align: center; margin-bottom: 30px;">Send us a Message</h2>
+	<form>
+		<label>Your Name
+			<input type="text" name="name" required>
+		</label>
+		<label>Email Address
+			<input type="email" name="email" required>
+		</label>
+		<label>Subject
+			<select name="subject" required>
+				<option value="">Select a subject</option>
+				<option value="general">General Inquiry</option>
+				<option value="technical">Technical Support</option>
+				<option value="billing">Billing Question</option>
+				<option value="partnership">Partnership</option>
+				<option value="feedback">Feedback</option>
+			</select>
+		</label>
+		<label>Message
+			<textarea name="message" rows="5" required></textarea>
+		</label>
+		<button type="submit" class="btn">Send Message</button>
+	</form>
+</div>
+{% endblock %}
+
+

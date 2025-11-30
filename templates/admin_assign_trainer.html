@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Trainers - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+	<div class="admin-header">
+		<div class="header-content">
+			<h1>👨‍🏫 Assign Trainers to Students</h1>
+			<p>Manage trainer-student assignments and oversee mentoring relationships</p>
+		</div>
+		<div class="header-actions">
+			<a href="/admin" class="btn btn-secondary">← Back to Admin</a>
+		</div>
+	</div>
+
+	<!-- Assignment Form -->
+	<div class="assignment-form-section">
+		<div class="form-card">
+			<h2>Create New Assignment</h2>
+			<form method="post" class="assignment-form">
+				<div class="form-row">
+					<div class="form-group">
+						<label for="student_id">Select Student:</label>
+						<select name="student_id" id="student_id" required class="form-select">
+							<option value="">Choose a student...</option>
+							{% for student in students %}
+							<option value="{{ student.id }}">{{ student.name }} ({{ student.email }})</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="trainer_id">Select Trainer:</label>
+						<select name="trainer_id" id="trainer_id" required class="form-select">
+							<option value="">Choose a trainer...</option>
+							{% for trainer in trainers %}
+							<option value="{{ trainer.id }}">{{ trainer.name }} - {{ trainer.subjects or 'General' }}</option>
+							{% endfor %}
+						</select>
+					</div>
+				</div>
+				<div class="form-group">
+					<label for="notes">Notes (Optional):</label>
+					<textarea name="notes" id="notes" rows="3" placeholder="Add any special notes about this assignment..." class="form-textarea"></textarea>
+				</div>
+				<button type="submit" class="btn btn-primary">Assign Trainer</button>
+			</form>
+		</div>
+	</div>
+
+	<!-- Current Assignments -->
+	<div class="assignments-section">
+		<div class="section-header">
+			<h2>Current Assignments</h2>
+			<div class="assignment-count">{{ assignments|length }} active assignments</div>
+		</div>
+
+		{% if assignments %}
+		<div class="assignments-table-container">
+			<table class="assignments-table">
+				<thead>
+					<tr>
+						<th>Student</th>
+						<th>Trainer</th>
+						<th>Subjects</th>
+						<th>Assigned By</th>
+						<th>Assignment Date</th>
+						<th>Notes</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for assignment in assignments %}
+					<tr>
+						<td>
+							<div class="user-info">
+								<span class="user-name">{{ assignment.student_name }}</span>
+								<span class="user-email">{{ assignment.student_email }}</span>
+							</div>
+						</td>
+						<td>
+							<div class="user-info">
+								<span class="user-name">{{ assignment.trainer_name }}</span>
+								<span class="user-email">{{ assignment.trainer_email }}</span>
+							</div>
+						</td>
+						<td>
+							<span class="subjects">{{ assignment.subjects or 'General' }}</span>
+						</td>
+						<td>
+							<span class="assigned-by {{ 'admin-assigned' if assignment.assigned_by == 'admin' else 'student-assigned' }}">
+								{{ assignment.assigned_by.title() }}
+							</span>
+						</td>
+						<td>
+							<span class="assignment-date">{{ assignment.assignment_date.split(' ')[0] if assignment.assignment_date else 'N/A' }}</span>
+						</td>
+						<td>
+							<span class="notes">{{ assignment.notes or 'No notes' }}</span>
+						</td>
+						<td>
+							<form method="post" action="/admin/remove-assignment/{{ assignment.id }}" style="display: inline;" onsubmit="return confirmRemoval('{{ assignment.student_name }}', '{{ assignment.trainer_name }}')">
+								<button type="submit" class="btn-small btn-danger" title="Remove Assignment">
+									🗑️ Remove
+								</button>
+							</form>
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% else %}
+		<div class="no-assignments">
+			<div class="no-assignments-icon">📝</div>
+			<h3>No Active Assignments</h3>
+			<p>Create your first trainer-student assignment using the form above.</p>
+		</div>
+		{% endif %}
+	</div>
+</div>
+
+<style>
+.admin-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.admin-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 30px;
+	color: white;
+}
+
+.header-content h1 {
+	font-size: 2.5rem;
+	margin-bottom: 10px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header-content p {
+	font-size: 1.1rem;
+	opacity: 0.9;
+}
+
+.assignment-form-section, .assignments-section {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin-bottom: 30px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.form-card h2, .section-header h2 {
+	margin: 0 0 20px 0;
+	color: #2c3e50;
+	font-size: 1.8rem;
+}
+
+.assignment-count {
+	background: linear-gradient(45deg, #667eea, #764ba2);
+	color: white;
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.assignment-form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.form-row {
+	display: flex;
+	gap: 20px;
+}
+
+.form-group {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+.form-group label {
+	font-weight: 600;
+	color: #2c3e50;
+	margin-bottom: 8px;
+	font-size: 1rem;
+}
+
+.form-select {
+	padding: 12px 15px;
+	border: 2px solid #e0e0e0;
+	border-radius: 10px;
+	font-size: 1rem;
+	outline: none;
+	background: white;
+	cursor: pointer;
+	transition: border-color 0.3s ease;
+}
+
+.form-select:focus {
+	border-color: #667eea;
+}
+
+.form-textarea {
+	padding: 12px 15px;
+	border: 2px solid #e0e0e0;
+	border-radius: 10px;
+	font-size: 1rem;
+	outline: none;
+	resize: vertical;
+	font-family: inherit;
+	transition: border-color 0.3s ease;
+}
+
+.form-textarea:focus {
+	border-color: #667eea;
+}
+
+.btn {
+	padding: 12px 24px;
+	border: none;
+	border-radius: 25px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #667eea, #764ba2);
+	color: white;
+	box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+	background: rgba(255,255,255,0.2);
+	color: white;
+	border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-secondary:hover {
+	background: rgba(255,255,255,0.3);
+}
+
+.assignments-table-container {
+	overflow-x: auto;
+}
+
+.assignments-table {
+	width: 100%;
+	border-collapse: collapse;
+	background: white;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.assignments-table th {
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	color: white;
+	padding: 15px 10px;
+	text-align: left;
+	font-weight: 600;
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+
+.assignments-table td {
+	padding: 12px 10px;
+	border-bottom: 1px solid #f0f0f0;
+	vertical-align: middle;
+}
+
+.assignments-table tr:hover {
+	background: #f8f9fa;
+}
+
+.user-info {
+	display: flex;
+	flex-direction: column;
+}
+
+.user-name {
+	font-weight: 600;
+	color: #2c3e50;
+	font-size: 0.95rem;
+}
+
+.user-email {
+	color: #666;
+	font-size: 0.85rem;
+}
+
+.subjects {
+	font-size: 0.9rem;
+	color: #666;
+	background: #f0f0f0;
+	padding: 4px 8px;
+	border-radius: 12px;
+	display: inline-block;
+}
+
+.assigned-by {
+	padding: 4px 12px;
+	border-radius: 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: white;
+}
+
+.admin-assigned {
+	background: linear-gradient(45deg, #FF9800, #FFC107);
+}
+
+.student-assigned {
+	background: linear-gradient(45deg, #4CAF50, #8BC34A);
+}
+
+.assignment-date {
+	font-size: 0.9rem;
+	color: #666;
+}
+
+.notes {
+	font-size: 0.9rem;
+	color: #666;
+	max-width: 200px;
+	display: block;
+	word-wrap: break-word;
+}
+
+.btn-small {
+	padding: 6px 10px;
+	border: none;
+	border-radius: 6px;
+	font-size: 0.8rem;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-danger {
+	background: linear-gradient(45deg, #f44336, #ef5350);
+	color: white;
+}
+
+.btn-small:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+
+.no-assignments {
+	text-align: center;
+	padding: 60px 20px;
+}
+
+.no-assignments-icon {
+	font-size: 4rem;
+	margin-bottom: 20px;
+}
+
+.no-assignments h3 {
+	color: #2c3e50;
+	margin-bottom: 15px;
+}
+
+.no-assignments p {
+	color: #666;
+	margin-bottom: 25px;
+}
+
+@media (max-width: 768px) {
+	.admin-container {
+		padding: 15px;
+	}
+
+	.admin-header {
+		flex-direction: column;
+		gap: 20px;
+		text-align: center;
+	}
+
+	.form-row {
+		flex-direction: column;
+	}
+
+	.assignments-table {
+		font-size: 0.8rem;
+	}
+
+	.assignments-table th,
+	.assignments-table td {
+		padding: 8px 5px;
+	}
+}
+</style>
+
+<script>
+function confirmRemoval(studentName, trainerName) {
+	return confirm(`Are you sure you want to remove the assignment between "${studentName}" and "${trainerName}"?\n\nThis will deactivate their trainer-student relationship.`);
+}
+
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+	// Animate table rows on load
+	const rows = document.querySelectorAll('.assignments-table tbody tr');
+	rows.forEach((row, index) => {
+		row.style.opacity = '0';
+		row.style.transform = 'translateX(-30px)';
+		setTimeout(() => {
+			row.style.transition = 'all 0.5s ease';
+			row.style.opacity = '1';
+			row.style.transform = 'translateX(0)';
+		}, index * 50);
+	});
+
+	// Add hover effects to buttons
+	const buttons = document.querySelectorAll('.btn-small');
+	buttons.forEach(button => {
+		button.addEventListener('mouseenter', function() {
+			this.style.transform = 'translateY(-2px) scale(1.05)';
+		});
+
+		button.addEventListener('mouseleave', function() {
+			this.style.transform = 'translateY(0) scale(1)';
+		});
+	});
+});
+</script>
+{% endblock %}

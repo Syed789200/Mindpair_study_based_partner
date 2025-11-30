@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit User - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+	<div class="admin-header">
+		<div class="header-content">
+			<h1>✏️ Edit User</h1>
+			<p>Modify user account information and settings</p>
+		</div>
+		<div class="header-actions">
+			<a href="/admin/users" class="btn btn-secondary">← Back to Users</a>
+		</div>
+	</div>
+
+	<div class="edit-form-container">
+		<form method="post" class="edit-user-form">
+			<div class="form-section">
+				<h2>Basic Information</h2>
+				<div class="form-grid">
+					<div class="form-group">
+						<label for="name">Full Name</label>
+						<input type="text" id="name" name="name" value="{{ user_data.name }}" required>
+					</div>
+
+					<div class="form-group">
+						<label for="email">Email Address</label>
+						<input type="email" id="email" name="email" value="{{ user_data.email }}" required>
+					</div>
+
+					<div class="form-group">
+						<label for="role">Role</label>
+						<select id="role" name="role" {% if user_data.role == 'admin' and user.id == user_data.id %}disabled{% endif %}>
+							<option value="student" {% if user_data.role == 'student' %}selected{% endif %}>Student</option>
+							<option value="trainer" {% if user_data.role == 'trainer' %}selected{% endif %}>Trainer</option>
+							{% if user.role == 'admin' %}
+							<option value="admin" {% if user_data.role == 'admin' %}selected{% endif %}>Admin</option>
+							{% endif %}
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="course">Course</label>
+						<input type="text" id="course" name="course" value="{{ user_data.course or '' }}" placeholder="e.g., Engineering, MBA">
+					</div>
+
+					<div class="form-group">
+						<label for="semester">Semester</label>
+						<input type="text" id="semester" name="semester" value="{{ user_data.semester or '' }}" placeholder="e.g., 1st, 2nd, 3rd">
+					</div>
+
+					<div class="form-group">
+						<label for="age">Age</label>
+						<input type="number" id="age" name="age" value="{{ user_data.age or '' }}" min="16" max="100">
+					</div>
+				</div>
+			</div>
+
+			<div class="form-section">
+				<h2>Study Preferences</h2>
+				<div class="form-grid">
+					<div class="form-group">
+						<label for="subjects">Subjects</label>
+						<input type="text" id="subjects" name="subjects" value="{{ user_data.subjects or '' }}"
+							   placeholder="Comma-separated subjects">
+					</div>
+
+					<div class="form-group">
+						<label for="study_style">Study Style</label>
+						<select id="study_style" name="study_style">
+							<option value="">Not specified</option>
+							<option value="solo" {% if user_data.study_style == 'solo' %}selected{% endif %}>Solo Study</option>
+							<option value="pair" {% if user_data.study_style == 'pair' %}selected{% endif %}>Study Pairs</option>
+							<option value="group" {% if user_data.study_style == 'group' %}selected{% endif %}>Group Study</option>
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="availability">Availability</label>
+						<select id="availability" name="availability">
+							<option value="">Not specified</option>
+							<option value="morning" {% if user_data.availability == 'morning' %}selected{% endif %}>Morning</option>
+							<option value="afternoon" {% if user_data.availability == 'afternoon' %}selected{% endif %}>Afternoon</option>
+							<option value="evening" {% if user_data.availability == 'evening' %}selected{% endif %}>Evening</option>
+							<option value="weekends" {% if user_data.availability == 'weekends' %}selected{% endif %}>Weekends</option>
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="preferred_daily_time_minutes">Daily Study Time (minutes)</label>
+						<input type="number" id="preferred_daily_time_minutes" name="preferred_daily_time_minutes"
+							   value="{{ user_data.preferred_daily_time_minutes or 60 }}" min="15" max="480" step="15">
+					</div>
+
+					<div class="form-group">
+						<label for="duration_type">Study Duration Type</label>
+						<select id="duration_type" name="duration_type">
+							<option value="">Not specified</option>
+							<option value="daily" {% if user_data.duration_type == 'daily' %}selected{% endif %}>Daily Sessions</option>
+							<option value="unit-based" {% if user_data.duration_type == 'unit-based' %}selected{% endif %}>Unit-based</option>
+							<option value="semester-long" {% if user_data.duration_type == 'semester-long' %}selected{% endif %}>Semester-long</option>
+							<option value="short-term" {% if user_data.duration_type == 'short-term' %}selected{% endif %}>Short-term</option>
+							<option value="long-term" {% if user_data.duration_type == 'long-term' %}selected{% endif %}>Long-term</option>
+						</select>
+					</div>
+
+					<div class="form-group">
+						<label for="personality_score">Personality Score</label>
+						<input type="number" id="personality_score" name="personality_score"
+							   value="{{ user_data.personality_score or 0 }}" min="0" max="100">
+					</div>
+				</div>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary">💾 Save Changes</button>
+				<a href="/admin/users" class="btn btn-secondary">Cancel</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+<style>
+.admin-container {
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.admin-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 30px;
+	color: white;
+}
+
+.header-content h1 {
+	font-size: 2.5rem;
+	margin-bottom: 10px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header-content p {
+	font-size: 1.1rem;
+	opacity: 0.9;
+}
+
+.edit-form-container {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 40px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.form-section {
+	margin-bottom: 40px;
+}
+
+.form-section h2 {
+	color: #2c3e50;
+	margin-bottom: 25px;
+	font-size: 1.5rem;
+	border-bottom: 2px solid #667eea;
+	padding-bottom: 10px;
+}
+
+.form-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+.form-group {
+	display: flex;
+	flex-direction: column;
+}
+
+.form-group label {
+	font-weight: 600;
+	color: #2c3e50;
+	margin-bottom: 8px;
+	font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select {
+	padding: 12px 16px;
+	border: 2px solid #e0e0e0;
+	border-radius: 10px;
+	font-size: 1rem;
+	transition: all 0.3s ease;
+	background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+	outline: none;
+	border-color: #667eea;
+	box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group input:disabled,
+.form-group select:disabled {
+	background: #f5f5f5;
+	color: #999;
+	cursor: not-allowed;
+}
+
+.form-actions {
+	display: flex;
+	gap: 15px;
+	justify-content: center;
+	margin-top: 40px;
+	padding-top: 30px;
+	border-top: 1px solid #e0e0e0;
+}
+
+.btn {
+	padding: 12px 30px;
+	border: none;
+	border-radius: 25px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #667eea, #764ba2);
+	color: white;
+	box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+	background: rgba(255,255,255,0.2);
+	color: #667eea;
+	border: 2px solid #667eea;
+}
+
+.btn-secondary:hover {
+	background: #667eea;
+	color: white;
+	transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+	.admin-container {
+		padding: 15px;
+	}
+
+	.admin-header {
+		flex-direction: column;
+		gap: 20px;
+		text-align: center;
+	}
+
+	.edit-form-container {
+		padding: 20px;
+	}
+
+	.form-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.form-actions {
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.btn {
+		width: 100%;
+		max-width: 300px;
+	}
+}
+</style>
+{% endblock %}

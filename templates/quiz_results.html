@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+
+{% block title %}Your MBTI Personality Assessment Results{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="results-header">
+        <h1>🎯 Your MBTI Assessment Results</h1>
+        <p class="user-name">{{ user.name }}</p>
+        <div class="completion-badge">
+            <span>✅ Assessment Completed</span>
+        </div>
+    </div>
+
+    <div class="results-grid">
+        <!-- MBTI Type -->
+        <div class="result-card mbti-card">
+            <div class="card-header">
+                <h3>🧠 Your MBTI Type</h3>
+                <div class="type-badge">{{ quiz_result.mbti_type }}</div>
+            </div>
+            <div class="card-content">
+                <div class="mbti-description">
+                    <p>Based on your responses, you are a <strong>{{ quiz_result.mbti_type }}</strong> personality type.</p>
+                    <div class="mbti-breakdown">
+                        <div class="dimension">
+                            <span class="dimension-label">Extraversion vs Introversion:</span>
+                            <span class="dimension-value">{{ 'E' if quiz_result.mbti_e_score >= quiz_result.mbti_i_score else 'I' }}</span>
+                        </div>
+                        <div class="dimension">
+                            <span class="dimension-label">Sensing vs Intuition:</span>
+                            <span class="dimension-value">{{ 'S' if quiz_result.mbti_s_score >= quiz_result.mbti_n_score else 'N' }}</span>
+                        </div>
+                        <div class="dimension">
+                            <span class="dimension-label">Thinking vs Feeling:</span>
+                            <span class="dimension-value">{{ 'T' if quiz_result.mbti_t_score >= quiz_result.mbti_f_score else 'F' }}</span>
+                        </div>
+                        <div class="dimension">
+                            <span class="dimension-label">Judging vs Perceiving:</span>
+                            <span class="dimension-value">{{ 'J' if quiz_result.mbti_j_score >= quiz_result.mbti_p_score else 'P' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dimension Scores -->
+        <div class="result-card dimensions-card">
+            <div class="card-header">
+                <h3>📊 Dimension Scores</h3>
+            </div>
+            <div class="card-content">
+                <div class="dimension-scores">
+                    <div class="dimension-score">
+                        <div class="dimension-header">
+                            <span class="dimension-name">Extraversion (E)</span>
+                            <span class="score-value">{{ quiz_result.mbti_e_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill extraversion" style="width: {{ (quiz_result.mbti_e_score / 12) * 100 }}%"></div>
+                        </div>
+                        <div class="dimension-header">
+                            <span class="dimension-name">Introversion (I)</span>
+                            <span class="score-value">{{ quiz_result.mbti_i_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill introversion" style="width: {{ (quiz_result.mbti_i_score / 12) * 100 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="dimension-score">
+                        <div class="dimension-header">
+                            <span class="dimension-name">Sensing (S)</span>
+                            <span class="score-value">{{ quiz_result.mbti_s_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill sensing" style="width: {{ (quiz_result.mbti_s_score / 12) * 100 }}%"></div>
+                        </div>
+                        <div class="dimension-header">
+                            <span class="dimension-name">Intuition (N)</span>
+                            <span class="score-value">{{ quiz_result.mbti_n_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill intuition" style="width: {{ (quiz_result.mbti_n_score / 12) * 100 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="dimension-score">
+                        <div class="dimension-header">
+                            <span class="dimension-name">Thinking (T)</span>
+                            <span class="score-value">{{ quiz_result.mbti_t_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill thinking" style="width: {{ (quiz_result.mbti_t_score / 12) * 100 }}%"></div>
+                        </div>
+                        <div class="dimension-header">
+                            <span class="dimension-name">Feeling (F)</span>
+                            <span class="score-value">{{ quiz_result.mbti_f_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill feeling" style="width: {{ (quiz_result.mbti_f_score / 12) * 100 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="dimension-score">
+                        <div class="dimension-header">
+                            <span class="dimension-name">Judging (J)</span>
+                            <span class="score-value">{{ quiz_result.mbti_j_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill judging" style="width: {{ (quiz_result.mbti_j_score / 12) * 100 }}%"></div>
+                        </div>
+                        <div class="dimension-header">
+                            <span class="dimension-name">Perceiving (P)</span>
+                            <span class="score-value">{{ quiz_result.mbti_p_score }}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill perceiving" style="width: {{ (quiz_result.mbti_p_score / 12) * 100 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overall Score -->
+        <div class="result-card overall-card">
+            <div class="card-header">
+                <h3>🎯 Overall Assessment Score</h3>
+            </div>
+            <div class="card-content">
+                <div class="overall-score">
+                    <div class="score-circle">
+                        <span class="score-number">{{ quiz_result.total_score }}</span>
+                        <span class="score-label">Total Points</span>
+                    </div>
+                    <div class="score-description">
+                        <p>Your MBTI assessment score based on all 16 questions across the four personality dimensions.</p>
+                        <div class="score-breakdown">
+                            <span>Max Possible: 48 points</span>
+                            <span>Your Score: {{ quiz_result.total_score }} points</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Partner Compatibility -->
+        <div class="result-card compatibility-card">
+            <div class="card-header">
+                <h3>🤝 Study Partner Compatibility</h3>
+            </div>
+            <div class="card-content">
+                <div class="compatibility-info">
+                    <p>Your MBTI type ({{ quiz_result.mbti_type }}) will be used to find compatible study partners who complement your learning style and personality.</p>
+                    <div class="compatibility-tips">
+                        <h4>💡 Compatibility Insights:</h4>
+                        <ul>
+                            <li><strong>Similar types:</strong> Share your approach to learning and problem-solving</li>
+                            <li><strong>Complementary types:</strong> Bring different perspectives and skills</li>
+                            <li><strong>Balanced groups:</strong> Mix of different types for diverse viewpoints</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <a href="{{ url_for('results', email=user.email) }}" class="btn btn-primary">
+            🔍 Find Study Partners
+        </a>
+        <a href="{{ url_for('quiz') }}" class="btn btn-secondary">
+            🔄 Retake Assessment
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline">
+            📊 Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+.results-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    color: white;
+}
+
+.results-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.results-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.user-name {
+    font-size: 1.3rem;
+    opacity: 0.9;
+    margin-bottom: 15px;
+}
+
+.completion-badge {
+    display: inline-block;
+    background: rgba(76, 175, 80, 0.2);
+    border: 2px solid #4CAF50;
+    border-radius: 25px;
+    padding: 8px 20px;
+    font-weight: 600;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.result-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    color: #333;
+    animation: slideUp 0.6s ease;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.card-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.3rem;
+}
+
+.type-badge {
+    background: linear-gradient(45deg, #2196f3, #21cbf3);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.mbti-description p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+    color: #555;
+}
+
+.mbti-breakdown {
+    display: grid;
+    gap: 10px;
+}
+
+.dimension {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.dimension-label {
+    font-weight: 600;
+    color: #555;
+}
+
+.dimension-value {
+    background: linear-gradient(45deg, #4CAF50, #8BC34A);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.dimension-scores {
+    display: grid;
+    gap: 20px;
+}
+
+.dimension-score {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.dimension-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.dimension-name {
+    font-weight: 600;
+    color: #555;
+}
+
+.score-value {
+    font-weight: bold;
+    color: #333;
+}
+
+.score-bar {
+    width: 100%;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.score-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+}
+
+.score-fill.extraversion { background: linear-gradient(90deg, #FF5722, #FF9800); }
+.score-fill.introversion { background: linear-gradient(90deg, #2196F3, #03A9F4); }
+.score-fill.sensing { background: linear-gradient(90deg, #4CAF50, #8BC34A); }
+.score-fill.intuition { background: linear-gradient(90deg, #9C27B0, #E91E63); }
+.score-fill.thinking { background: linear-gradient(90deg, #607D8B, #78909C); }
+.score-fill.feeling { background: linear-gradient(90deg, #FF9800, #FFC107); }
+.score-fill.judging { background: linear-gradient(90deg, #795548, #A1887F); }
+.score-fill.perceiving { background: linear-gradient(90deg, #3F51B5, #5C6BC0); }
+
+.overall-score {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #4CAF50, #8BC34A);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+}
+
+.score-number {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.score-label {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+.score-description {
+    flex: 1;
+}
+
+.score-description p {
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.score-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.compatibility-info p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+    color: #555;
+}
+
+.compatibility-tips h4 {
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.compatibility-tips ul {
+    padding-left: 20px;
+}
+
+.compatibility-tips li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #2196f3, #21cbf3);
+    color: white;
+    box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-secondary:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background: transparent;
+    color: white;
+    border: 2px solid rgba(255,255,255,0.5);
+}
+
+.btn-outline:hover {
+    background: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .results-container {
+        margin: 10px;
+        padding: 15px;
+    }
+
+    .results-header h1 {
+        font-size: 2rem;
+    }
+
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .overall-score {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+</style>
+
+<script>
+// Animate score bars on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const scoreBars = document.querySelectorAll('.score-fill');
+
+    setTimeout(() => {
+        scoreBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 100);
+        });
+    }, 300);
+});
+</script>
+{% endblock %}

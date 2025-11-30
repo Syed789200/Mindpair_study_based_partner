@@ -1,0 +1,727 @@
+{% extends 'base.html' %}
+{% block title %}Find Study Partners - MindPair{% endblock %}
+{% block content %}
+<div class="matching-container">
+	<div class="matching-header">
+		<h1>🤝 Find Your Perfect Study Partner</h1>
+		<p class="matching-subtitle">
+			{% if user.role == 'student' %}
+				Connect with experienced trainers who can help you excel in your studies
+			{% elif user.role == 'trainer' %}
+				Find dedicated students who need your expertise and guidance
+			{% endif %}
+		</p>
+	</div>
+
+	<!-- Available Partners Section -->
+	<div class="partners-section">
+		<div class="section-header">
+			<h2>Available {{ partner_type.title() }}s</h2>
+			<div class="partner-count">{{ partners|length }} available</div>
+		</div>
+
+		{% if partners %}
+		<div class="partners-grid">
+			{% for partner in partners %}
+			<div class="partner-card">
+				<div class="partner-header">
+					<div class="partner-avatar">
+						<span class="avatar-icon">
+							{% if partner.role == 'trainer' %}👨‍🏫{% else %}👨‍🎓{% endif %}
+						</span>
+					</div>
+					<div class="partner-info">
+						<h3 class="partner-name">{{ partner.name }}</h3>
+						<p class="partner-email">{{ partner.email }}</p>
+						{% if partner.role == 'trainer' %}
+							<span class="partner-role trainer-role">Trainer</span>
+						{% else %}
+							<span class="partner-role student-role">Student</span>
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="partner-details">
+					{% if partner.role == 'trainer' %}
+						<div class="detail-item">
+							<span class="detail-label">Subjects:</span>
+							<span class="detail-value">{{ partner.subjects or 'Not specified' }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Experience:</span>
+							<span class="detail-value">{{ partner.study_style or 'Not specified' }}</span>
+						</div>
+					{% else %}
+						<div class="detail-item">
+							<span class="detail-label">Course:</span>
+							<span class="detail-value">{{ partner.course or 'Not specified' }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Semester:</span>
+							<span class="detail-value">{{ partner.semester or 'Not specified' }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Subjects:</span>
+							<span class="detail-value">{{ partner.subjects or 'Not specified' }}</span>
+						</div>
+					{% endif %}
+
+					<div class="detail-item">
+						<span class="detail-label">Study Style:</span>
+						<span class="detail-value">{{ partner.study_style or 'Not specified' }}</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Availability:</span>
+						<span class="detail-value">{{ partner.availability or 'Not specified' }}</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Personality Score:</span>
+						<span class="detail-value">{{ partner.personality_score or 'Not taken' }}</span>
+					</div>
+				</div>
+
+				<div class="partner-actions">
+					{% if user.role == 'student' %}
+					<form method="post" action="/select-trainer/{{ partner.id }}" style="width: 100%;">
+						<button type="submit" class="btn-select-trainer">
+							<span class="select-icon">🎯</span>
+							Select as Trainer
+						</button>
+					</form>
+					{% else %}
+					<form method="post" action="/request-match/{{ partner.id }}" style="width: 100%;">
+						<button type="submit" class="btn-request-match">
+							<span class="request-icon">🤝</span>
+							Request Match
+						</button>
+					</form>
+					{% endif %}
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+		{% else %}
+		<div class="no-partners">
+			<div class="no-partners-icon">😔</div>
+			<h3>No {{ partner_type }}s available</h3>
+			<p>Check back later or update your preferences to find more matches.</p>
+			<a href="/select" class="btn btn-primary">Update Preferences</a>
+		</div>
+		{% endif %}
+	</div>
+
+	<!-- Incoming Match Requests Section -->
+	{% if incoming_requests %}
+	<div class="requests-section">
+		<div class="section-header">
+			<h2>📨 Incoming Match Requests</h2>
+			<div class="request-count">{{ incoming_requests|length }} requests</div>
+		</div>
+
+		<div class="requests-grid">
+			{% for request in incoming_requests %}
+			<div class="request-card">
+				<div class="request-header">
+					<div class="requester-avatar">
+						<span class="avatar-icon">
+							{% if request.role == 'student' %}👨‍🎓{% else %}👨‍🏫{% endif %}
+						</span>
+					</div>
+					<div class="request-info">
+						<h3 class="requester-name">{{ request.name }}</h3>
+						<p class="requester-email">{{ request.email }}</p>
+						<div class="compatibility-score">
+							<span class="score-label">Compatibility:</span>
+							<span class="score-value">{{ request.compatibility }}%</span>
+							<div class="score-bar">
+								<div class="score-fill" style="width: {{ request.compatibility }}%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="request-details">
+					{% if partner_type == 'trainer' %}
+						<div class="detail-item">
+							<span class="detail-label">Course:</span>
+							<span class="detail-value">{{ request.course or 'Not specified' }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Semester:</span>
+							<span class="detail-value">{{ request.semester or 'Not specified' }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Subjects:</span>
+							<span class="detail-value">{{ request.subjects or 'Not specified' }}</span>
+						</div>
+					{% else %}
+						<div class="detail-item">
+							<span class="detail-label">Subjects:</span>
+							<span class="detail-value">{{ request.subjects or 'Not specified' }}</span>
+						</div>
+					{% endif %}
+
+					<div class="detail-item">
+						<span class="detail-label">Study Style:</span>
+						<span class="detail-value">{{ request.study_style or 'Not specified' }}</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Availability:</span>
+						<span class="detail-value">{{ request.availability or 'Not specified' }}</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Requested on:</span>
+						<span class="detail-value">{{ request.created_at.split(' ')[0] if request.created_at else 'N/A' }}</span>
+					</div>
+				</div>
+
+				<div class="request-actions">
+					<form method="post" action="/accept-match/{{ request.id }}" style="display: inline;">
+						<button type="submit" class="btn-accept">
+							<span class="accept-icon">✅</span>
+							Accept
+						</button>
+					</form>
+					<form method="post" action="/reject-match/{{ request.id }}" style="display: inline;">
+						<button type="submit" class="btn-reject">
+							<span class="reject-icon">❌</span>
+							Reject
+						</button>
+					</form>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+
+	<!-- Existing Matches Section -->
+	{% if existing_matches %}
+	<div class="matches-section">
+		<div class="section-header">
+			<h2>🤝 Your Study Matches</h2>
+			<div class="match-count">{{ existing_matches|length }} matches</div>
+		</div>
+
+		<div class="matches-grid">
+			{% for match in existing_matches %}
+			<div class="match-card">
+				<div class="match-header">
+					<div class="match-avatar">
+						<span class="avatar-icon">
+							{% if partner_type == 'trainer' %}👨‍🏫{% else %}👨‍🎓{% endif %}
+						</span>
+					</div>
+					<div class="match-info">
+						<h3 class="match-name">{{ match.name }}</h3>
+						<p class="match-email">{{ match.email }}</p>
+						<div class="compatibility-score">
+							<span class="score-label">Compatibility:</span>
+							<span class="score-value">{{ match.compatibility }}%</span>
+							<div class="score-bar">
+								<div class="score-fill" style="width: {{ match.compatibility }}%"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="match-details">
+					{% if partner_type == 'trainer' %}
+						<div class="detail-item">
+							<span class="detail-label">Subjects:</span>
+							<span class="detail-value">{{ match.subjects or 'Not specified' }}</span>
+						</div>
+					{% else %}
+						<div class="detail-item">
+							<span class="detail-label">Course:</span>
+							<span class="detail-value">{{ match.course or 'Not specified' }}</span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Semester:</span>
+							<span class="detail-value">{{ match.semester or 'Not specified' }}</span>
+						</div>
+					{% endif %}
+					<div class="detail-item">
+						<span class="detail-label">Reason:</span>
+						<span class="detail-value">{{ match.reason }}</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Matched on:</span>
+						<span class="detail-value">{{ match.created_at.split(' ')[0] if match.created_at else 'N/A' }}</span>
+					</div>
+				</div>
+
+				<div class="match-actions">
+					<button class="btn-contact" onclick="contactPartner('{{ match.email }}')">
+						<span class="contact-icon">💬</span>
+						Contact
+					</button>
+					<button class="btn-view-profile" onclick="viewProfile({{ match.id if partner_type == 'trainer' else match.id }})">
+						<span class="profile-icon">👁️</span>
+						View Profile
+					</button>
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+
+	<!-- Matching Tips Section -->
+	<div class="tips-section">
+		<div class="tips-header">
+			<h2>💡 Matching Tips</h2>
+		</div>
+		<div class="tips-grid">
+			<div class="tip-card">
+				<div class="tip-icon">📚</div>
+				<h3>Complete Your Profile</h3>
+				<p>Fill out your study preferences, subjects, and availability to get better matches.</p>
+			</div>
+			<div class="tip-card">
+				<div class="tip-icon">🧠</div>
+				<h3>Take the Quiz</h3>
+				<p>Complete the personality assessment to find partners with compatible learning styles.</p>
+			</div>
+			<div class="tip-card">
+				<div class="tip-icon">🤝</div>
+				<h3>Be Patient</h3>
+				<p>Good matches take time. Keep checking back as more users join the platform.</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+.matching-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.matching-header {
+	text-align: center;
+	margin-bottom: 40px;
+	color: white;
+}
+
+.matching-header h1 {
+	font-size: 3rem;
+	margin-bottom: 15px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.matching-subtitle {
+	font-size: 1.2rem;
+	opacity: 0.9;
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+.partners-section, .matches-section, .tips-section {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin-bottom: 30px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.section-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 25px;
+}
+
+.section-header h2 {
+	margin: 0;
+	color: #2c3e50;
+	font-size: 1.8rem;
+}
+
+.partner-count, .match-count {
+	background: linear-gradient(45deg, #667eea, #764ba2);
+	color: white;
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.partners-grid, .matches-grid, .requests-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+	gap: 25px;
+}
+
+.partner-card, .match-card {
+	background: white;
+	border-radius: 15px;
+	box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+	overflow: hidden;
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.partner-card:hover, .match-card:hover, .request-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+.partner-header, .match-header, .request-header {
+	display: flex;
+	align-items: center;
+	padding: 20px;
+	background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+	border-bottom: 1px solid #dee2e6;
+}
+
+.partner-avatar, .match-avatar {
+	margin-right: 15px;
+}
+
+.avatar-icon {
+	font-size: 3rem;
+	background: linear-gradient(45deg, #667eea, #764ba2);
+	border-radius: 50%;
+	width: 60px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+}
+
+.partner-info, .match-info {
+	flex: 1;
+}
+
+.partner-name, .match-name {
+	margin: 0 0 5px 0;
+	font-size: 1.4rem;
+	color: #2c3e50;
+	font-weight: 600;
+}
+
+.partner-email, .match-email {
+	margin: 0 0 8px 0;
+	color: #666;
+	font-size: 0.9rem;
+}
+
+.partner-role {
+	padding: 4px 12px;
+	border-radius: 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: white;
+}
+
+.trainer-role {
+	background: linear-gradient(45deg, #4CAF50, #8BC34A);
+}
+
+.student-role {
+	background: linear-gradient(45deg, #2196F3, #21CBF3);
+}
+
+.compatibility-score {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+.score-label {
+	font-size: 0.9rem;
+	color: #666;
+	font-weight: 600;
+}
+
+.score-value {
+	font-size: 1.1rem;
+	font-weight: bold;
+	color: #4CAF50;
+}
+
+.score-bar {
+	width: 80px;
+	height: 6px;
+	background: #e0e0e0;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.score-fill {
+	height: 100%;
+	background: linear-gradient(90deg, #4CAF50, #8BC34A);
+	border-radius: 3px;
+	transition: width 0.8s ease;
+}
+
+.partner-details, .match-details {
+	padding: 20px;
+}
+
+.detail-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-item:last-child {
+	border-bottom: none;
+}
+
+.detail-label {
+	font-weight: 600;
+	color: #555;
+	font-size: 0.9rem;
+}
+
+.detail-value {
+	color: #333;
+	font-size: 0.9rem;
+	text-align: right;
+	max-width: 60%;
+	word-wrap: break-word;
+}
+
+.partner-actions, .match-actions {
+	padding: 20px;
+	background: #f8f9fa;
+	border-top: 1px solid #dee2e6;
+	display: flex;
+	gap: 10px;
+}
+
+.btn-request-match {
+	width: 100%;
+	padding: 12px;
+	background: linear-gradient(45deg, #667eea, #764ba2);
+	color: white;
+	border: none;
+	border-radius: 10px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+.btn-request-match:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.request-icon {
+	font-size: 1.2rem;
+}
+
+.btn-contact, .btn-view-profile {
+	flex: 1;
+	padding: 10px;
+	border: none;
+	border-radius: 8px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	text-decoration: none;
+}
+
+.btn-contact {
+	background: linear-gradient(45deg, #2196F3, #21CBF3);
+	color: white;
+}
+
+.btn-contact:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-view-profile {
+	background: linear-gradient(45deg, #FF9800, #FFC107);
+	color: white;
+}
+
+.btn-view-profile:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+}
+
+.contact-icon, .profile-icon {
+	font-size: 1rem;
+}
+
+.no-partners {
+	text-align: center;
+	padding: 60px 20px;
+}
+
+.no-partners-icon {
+	font-size: 4rem;
+	margin-bottom: 20px;
+}
+
+.no-partners h3 {
+	color: #2c3e50;
+	margin-bottom: 15px;
+}
+
+.no-partners p {
+	color: #666;
+	margin-bottom: 25px;
+}
+
+.tips-header {
+	text-align: center;
+	margin-bottom: 30px;
+}
+
+.tips-header h2 {
+	color: #2c3e50;
+	font-size: 1.8rem;
+}
+
+.tips-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 25px;
+}
+
+.tip-card {
+	background: white;
+	border-radius: 15px;
+	padding: 25px;
+	text-align: center;
+	box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+	transition: transform 0.3s ease;
+}
+
+.tip-card:hover {
+	transform: translateY(-3px);
+}
+
+.tip-icon {
+	font-size: 3rem;
+	margin-bottom: 15px;
+}
+
+.tip-card h3 {
+	color: #2c3e50;
+	margin-bottom: 10px;
+	font-size: 1.2rem;
+}
+
+.tip-card p {
+	color: #666;
+	line-height: 1.5;
+	font-size: 0.9rem;
+}
+
+.btn {
+	padding: 12px 24px;
+	border: none;
+	border-radius: 25px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #2196F3, #21CBF3);
+	color: white;
+	box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+@media (max-width: 768px) {
+	.matching-container {
+		padding: 15px;
+	}
+
+	.matching-header h1 {
+		font-size: 2rem;
+	}
+
+	.partners-grid, .matches-grid, .tips-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.partner-header, .match-header {
+		flex-direction: column;
+		text-align: center;
+	}
+
+	.partner-actions, .match-actions {
+		flex-direction: column;
+	}
+
+	.section-header {
+		flex-direction: column;
+		gap: 15px;
+		text-align: center;
+	}
+}
+</style>
+
+<script>
+// Contact partner functionality
+function contactPartner(email) {
+	// In a real app, this would open a chat or email interface
+	alert(`Contact functionality for ${email} will be implemented here. You can reach them at: ${email}`);
+}
+
+// View profile functionality
+function viewProfile(partnerId) {
+	// In a real app, this would show detailed profile
+	alert(`Profile view for partner ${partnerId} will be implemented here.`);
+}
+
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+	// Animate partner cards on load
+	const partnerCards = document.querySelectorAll('.partner-card, .match-card, .tip-card');
+	partnerCards.forEach((card, index) => {
+		card.style.opacity = '0';
+		card.style.transform = 'translateY(30px)';
+		setTimeout(() => {
+			card.style.transition = 'all 0.6s ease';
+			card.style.opacity = '1';
+			card.style.transform = 'translateY(0)';
+		}, index * 100);
+	});
+
+	// Add hover effects
+	const actionButtons = document.querySelectorAll('.btn-request-match, .btn-contact, .btn-view-profile');
+	actionButtons.forEach(button => {
+		button.addEventListener('mouseenter', function() {
+			this.style.transform = 'translateY(-2px) scale(1.02)';
+		});
+
+		button.addEventListener('mouseleave', function() {
+			this.style.transform = 'translateY(0) scale(1)';
+		});
+	});
+});
+</script>
+{% endblock %}

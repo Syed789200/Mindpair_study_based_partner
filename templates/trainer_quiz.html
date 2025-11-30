@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% block title %}Subject Selection - Trainer Quiz{% endblock %}
+{% block content %}
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1>📚 Select Your Teaching Subjects</h1>
+        <p class="quiz-description">
+            Choose the subjects you specialize in to help us match you with the right students.
+        </p>
+    </div>
+
+    {% if user %}
+    <form method="post" class="quiz-form" id="subjectForm">
+        <div class="subjects-section">
+            <h3>Available Subjects</h3>
+            <p>Select all subjects you are qualified to teach:</p>
+
+            <div class="subjects-grid">
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Mathematics">
+                    <span class="subject-content">
+                        <span class="subject-icon">📐</span>
+                        <span class="subject-name">Mathematics</span>
+                        <span class="subject-desc">Algebra, Calculus, Statistics, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Programming">
+                    <span class="subject-content">
+                        <span class="subject-icon">💻</span>
+                        <span class="subject-name">Programming</span>
+                        <span class="subject-desc">Python, Java, C++, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Web Development">
+                    <span class="subject-content">
+                        <span class="subject-icon">🌐</span>
+                        <span class="subject-name">Web Development</span>
+                        <span class="subject-desc">HTML, CSS, JavaScript, React, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Physics">
+                    <span class="subject-content">
+                        <span class="subject-icon">⚛️</span>
+                        <span class="subject-name">Physics</span>
+                        <span class="subject-desc">Mechanics, Thermodynamics, Quantum, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Chemistry">
+                    <span class="subject-content">
+                        <span class="subject-icon">🧪</span>
+                        <span class="subject-name">Chemistry</span>
+                        <span class="subject-desc">Organic, Inorganic, Physical Chemistry</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Biology">
+                    <span class="subject-content">
+                        <span class="subject-icon">🧬</span>
+                        <span class="subject-name">Biology</span>
+                        <span class="subject-desc">Cell Biology, Genetics, Ecology, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Business/MBA">
+                    <span class="subject-content">
+                        <span class="subject-icon">📊</span>
+                        <span class="subject-name">Business/MBA</span>
+                        <span class="subject-desc">Finance, Marketing, Strategy, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="English & Literature">
+                    <span class="subject-content">
+                        <span class="subject-icon">📚</span>
+                        <span class="subject-name">English & Literature</span>
+                        <span class="subject-desc">Grammar, Writing, Literature Analysis</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Engineering">
+                    <span class="subject-content">
+                        <span class="subject-icon">⚙️</span>
+                        <span class="subject-name">Engineering</span>
+                        <span class="subject-desc">Mechanical, Electrical, Civil, etc.</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Economics">
+                    <span class="subject-content">
+                        <span class="subject-icon">💰</span>
+                        <span class="subject-name">Economics</span>
+                        <span class="subject-desc">Micro, Macro, International Economics</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="Psychology">
+                    <span class="subject-content">
+                        <span class="subject-icon">🧠</span>
+                        <span class="subject-name">Psychology</span>
+                        <span class="subject-desc">Cognitive, Behavioral, Social Psychology</span>
+                    </span>
+                </label>
+
+                <label class="subject-option">
+                    <input type="checkbox" name="subjects" value="History">
+                    <span class="subject-content">
+                        <span class="subject-icon">🏛️</span>
+                        <span class="subject-name">History</span>
+                        <span class="subject-desc">World History, Cultural Studies, etc.</span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <div class="quiz-navigation">
+            <button type="submit" class="btn btn-success">
+                Complete Subject Selection 🎯
+            </button>
+        </div>
+    </form>
+    {% else %}
+    <div class="login-prompt">
+        <div class="login-card">
+            <h3>🔐 Login Required</h3>
+            <p>Please log in as a trainer to select your subjects.</p>
+            <a href="{{ url_for('trainer_login') }}" class="btn btn-primary">Trainer Login</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.quiz-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    color: white;
+}
+
+.quiz-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.quiz-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.quiz-description {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin-bottom: 20px;
+}
+
+.subjects-section {
+    background: rgba(255,255,255,0.95);
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    color: #333;
+}
+
+.subjects-section h3 {
+    margin-bottom: 10px;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.subjects-section p {
+    margin-bottom: 25px;
+    color: #666;
+}
+
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.subject-option {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.subject-option:hover {
+    background: #e3f2fd;
+    border-color: #2196f3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(33, 150, 243, 0.2);
+}
+
+.subject-option input[type="checkbox"] {
+    display: none;
+}
+
+.subject-option input[type="checkbox"]:checked + .subject-content {
+    background: linear-gradient(45deg, #4CAF50, #8BC34A);
+    color: white;
+}
+
+.subject-option input[type="checkbox"]:checked + .subject-content::after {
+    content: '✓';
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+}
+
+.subject-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.subject-icon {
+    font-size: 2rem;
+    opacity: 0.8;
+}
+
+.subject-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.subject-desc {
+    font-size: 0.9rem;
+    opacity: 0.7;
+    flex: 1;
+}
+
+.quiz-navigation {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-success {
+    background: linear-gradient(45deg, #4CAF50, #8BC34A);
+    color: white;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.login-prompt {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+
+.login-card {
+    background: rgba(255,255,255,0.95);
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    color: #333;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.login-card h3 {
+    margin-bottom: 15px;
+    color: #2c3e50;
+}
+
+.login-card p {
+    margin-bottom: 25px;
+    opacity: 0.8;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #2196f3, #21cbf3);
+    color: white;
+    box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+@media (max-width: 768px) {
+    .quiz-container {
+        margin: 10px;
+        padding: 15px;
+    }
+
+    .quiz-header h1 {
+        font-size: 2rem;
+    }
+
+    .subjects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .subject-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .subject-desc {
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('subjectForm');
+    const checkboxes = document.querySelectorAll('input[name="subjects"]');
+
+    form.addEventListener('submit', function(e) {
+        const checkedBoxes = document.querySelectorAll('input[name="subjects"]:checked');
+        if (checkedBoxes.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one subject to continue.');
+            return false;
+        }
+    });
+
+    // Add visual feedback for selections
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const option = this.parentElement;
+            if (this.checked) {
+                option.style.transform = 'scale(1.02)';
+            } else {
+                option.style.transform = 'scale(1)';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

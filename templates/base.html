@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>{% block title %}MindPair - Find Your Study Partner{% endblock %}</title>
+	<link rel="stylesheet" href="/static/css/styles.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+	<header>
+		<div class="header-container">
+			<a href="/" class="brand">
+				<img src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?q=80&w=200&auto=format&fit=crop" alt="MindPair logo">
+				<h1>MindPair</h1>
+			</a>
+			<nav>
+				<a href="/">Home</a>
+				<a href="/about">About</a>
+				<a href="/students">Students</a>
+				<a href="/trainers">Trainers</a>
+				<a href="/publishing">Publishing</a>
+				<a href="/contact">Contact</a>
+				{% if user %}
+					{% if user.role == 'student' %}
+						<a href="/select">Select Course</a>
+						<a href="/quiz">Quiz</a>
+						<a href="/dashboard">Dashboard</a>
+					{% elif user.role == 'trainer' %}
+						<a href="/trainer/quiz">Trainer Quiz</a>
+						<a href="/dashboard">Dashboard</a>
+					{% elif user.role == 'admin' %}
+						<a href="/admin" class="admin-link">🛠️ Admin</a>
+					{% endif %}
+					<a href="/logout">Logout</a>
+				{% else %}
+					<a href="/login">Student Login</a>
+					<a href="/trainer/login">Trainer Login</a>
+					<a href="/admin/login">Admin Login</a>
+					<a href="/register">Register</a>
+				{% endif %}
+			</nav>
+		</div>
+	</header>
+	<main>
+		{% with messages = get_flashed_messages(with_categories=true) %}
+			{% if messages %}
+				<ul class="flashes">
+					{% for category, message in messages %}
+						<li class="{{ category }}">{{ message }}</li>
+					{% endfor %}
+				</ul>
+			{% endif %}
+		{% endwith %}
+		{% block content %}{% endblock %}
+	</main>
+	<footer>
+		<p>&copy; 2025 MindPair - Connecting Students for Academic Success</p>
+	</footer>
+</body>
+</html>

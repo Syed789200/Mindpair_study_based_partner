@@ -1,0 +1,588 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Matches - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+	<div class="admin-header">
+		<h1>🤝 Study Matches Management</h1>
+		<p class="admin-subtitle">Monitor and analyze study partnerships and compatibility</p>
+		<div class="admin-user-info">
+			<span class="admin-badge">👑 Admin</span>
+			<span class="admin-name">{{ user.name }}</span>
+		</div>
+	</div>
+
+	<!-- Statistics Overview -->
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-icon">🤝</div>
+			<div class="stat-content">
+				<h3>Total Matches</h3>
+				<div class="stat-number">{{ total_matches }}</div>
+				<div class="stat-detail">Study partnerships</div>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">🎯</div>
+			<div class="stat-content">
+				<h3>High Compatibility</h3>
+				<div class="stat-number">{{ compatibility_ranges.high }}</div>
+				<div class="stat-detail">80%+ compatibility</div>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">📊</div>
+			<div class="stat-content">
+				<h3>Medium Compatibility</h3>
+				<div class="stat-number">{{ compatibility_ranges.medium }}</div>
+				<div class="stat-detail">60-79% compatibility</div>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">⚠️</div>
+			<div class="stat-content">
+				<h3>Low Compatibility</h3>
+				<div class="stat-number">{{ compatibility_ranges.low }}</div>
+				<div class="stat-detail"><60% compatibility</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Matches Table -->
+	<div class="matches-section">
+		<h2>📋 All Study Matches</h2>
+		<div class="table-container">
+			<table class="admin-table">
+				<thead>
+					<tr>
+						<th>Match ID</th>
+						<th>User 1</th>
+						<th>User 2</th>
+						<th>Compatibility</th>
+						<th>Reason</th>
+						<th>Created</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for match in matches %}
+					<tr>
+						<td>{{ match.id }}</td>
+						<td>
+							<div class="user-info">
+								<div class="user-name">{{ match.user1_name }}</div>
+								<div class="user-email">{{ match.user1_email }}</div>
+								<span class="role-badge role-{{ match.user1_role }}">
+									{{ match.user1_role.title() }}
+								</span>
+							</div>
+						</td>
+						<td>
+							<div class="user-info">
+								<div class="user-name">{{ match.user2_name }}</div>
+								<div class="user-email">{{ match.user2_email }}</div>
+								<span class="role-badge role-{{ match.user2_role }}">
+									{{ match.user2_role.title() }}
+								</span>
+							</div>
+						</td>
+						<td>
+							<div class="compatibility-display">
+								<span class="compatibility-score {{ 'high' if match.compatibility >= 80 else 'medium' if match.compatibility >= 60 else 'low' }}">
+									{{ match.compatibility }}%
+								</span>
+								<div class="compatibility-bar">
+									<div class="compatibility-fill {{ 'high' if match.compatibility >= 80 else 'medium' if match.compatibility >= 60 else 'low' }}"
+										 style="width: {{ match.compatibility }}%"></div>
+								</div>
+							</div>
+						</td>
+						<td>
+							<div class="reason-display">
+								{{ match.reason[:100] }}{% if match.reason|length > 100 %}...{% endif %}
+							</div>
+						</td>
+						<td>{{ match.created_at.split(' ')[0] if match.created_at else 'N/A' }}</td>
+						<td>
+							<div class="action-buttons">
+								<button class="btn-small btn-info" onclick="showMatchDetails({{ match.id }})">Details</button>
+							</div>
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+
+		{% if not matches %}
+		<div class="no-results">
+			<div class="no-results-icon">🤝</div>
+			<h3>No Matches Yet</h3>
+			<p>Students and trainers haven't formed any partnerships yet.</p>
+		</div>
+		{% endif %}
+	</div>
+
+	<!-- Match Details Modal -->
+	<div id="matchDetailsModal" class="modal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h3>Match Details</h3>
+				<span class="modal-close" onclick="closeModal()">&times;</span>
+			</div>
+			<div id="matchDetailsContent">
+				<!-- Content will be loaded here -->
+			</div>
+		</div>
+	</div>
+
+	<!-- Navigation -->
+	<div class="navigation-section">
+		<a href="/admin" class="btn btn-secondary">← Back to Admin Panel</a>
+		<a href="/admin/analytics" class="btn btn-primary">View Analytics →</a>
+	</div>
+</div>
+
+<style>
+.admin-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.admin-header {
+	text-align: center;
+	margin-bottom: 40px;
+	color: white;
+}
+
+.admin-header h1 {
+	font-size: 3rem;
+	margin-bottom: 10px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.admin-subtitle {
+	font-size: 1.2rem;
+	opacity: 0.9;
+	margin-bottom: 20px;
+}
+
+.admin-user-info {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 15px;
+}
+
+.admin-badge {
+	background: rgba(255, 215, 0, 0.2);
+	border: 2px solid #ffd700;
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+	color: #ffd700;
+}
+
+.admin-name {
+	background: rgba(255,255,255,0.2);
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 25px;
+	margin-bottom: 40px;
+}
+
+.stat-card {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 25px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+	transform: translateY(-5px);
+}
+
+.stat-icon {
+	font-size: 3rem;
+	opacity: 0.8;
+}
+
+.stat-content h3 {
+	margin: 0 0 10px 0;
+	color: #2c3e50;
+	font-size: 1.1rem;
+}
+
+.stat-number {
+	font-size: 2.5rem;
+	font-weight: bold;
+	color: #2196f3;
+	margin-bottom: 5px;
+}
+
+.stat-detail {
+	font-size: 0.9rem;
+	color: #666;
+}
+
+.matches-section {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin-bottom: 40px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.matches-section h2 {
+	margin-bottom: 25px;
+	color: #2c3e50;
+	text-align: center;
+}
+
+.table-container {
+	overflow-x: auto;
+}
+
+.admin-table {
+	width: 100%;
+	border-collapse: collapse;
+	background: white;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.admin-table th {
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	color: white;
+	padding: 15px 10px;
+	text-align: left;
+	font-weight: 600;
+}
+
+.admin-table td {
+	padding: 12px 10px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.admin-table tr:hover {
+	background: #f8f9fa;
+}
+
+.user-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.user-name {
+	font-weight: 600;
+	color: #333;
+}
+
+.user-email {
+	font-size: 0.8rem;
+	color: #666;
+}
+
+.role-badge {
+	padding: 4px 12px;
+	border-radius: 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: white;
+	margin-top: 4px;
+	display: inline-block;
+}
+
+.role-student {
+	background: linear-gradient(45deg, #4CAF50, #8BC34A);
+}
+
+.role-trainer {
+	background: linear-gradient(45deg, #FF9800, #FFC107);
+}
+
+.compatibility-display {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	align-items: center;
+}
+
+.compatibility-score {
+	font-weight: 600;
+	font-size: 1.1rem;
+	padding: 4px 8px;
+	border-radius: 8px;
+	color: white;
+}
+
+.compatibility-score.high {
+	background: linear-gradient(45deg, #4CAF50, #8BC34A);
+}
+
+.compatibility-score.medium {
+	background: linear-gradient(45deg, #FF9800, #FFC107);
+}
+
+.compatibility-score.low {
+	background: linear-gradient(45deg, #f44336, #ef5350);
+}
+
+.compatibility-bar {
+	width: 80px;
+	height: 6px;
+	background: #e0e0e0;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.compatibility-fill {
+	height: 100%;
+	border-radius: 3px;
+	transition: width 0.8s ease;
+}
+
+.compatibility-fill.high {
+	background: linear-gradient(90deg, #4CAF50, #8BC34A);
+}
+
+.compatibility-fill.medium {
+	background: linear-gradient(90deg, #FF9800, #FFC107);
+}
+
+.compatibility-fill.low {
+	background: linear-gradient(90deg, #f44336, #ef5350);
+}
+
+.reason-display {
+	max-width: 200px;
+	font-size: 0.9rem;
+	color: #555;
+	line-height: 1.4;
+}
+
+.action-buttons {
+	display: flex;
+	gap: 5px;
+}
+
+.btn-small {
+	padding: 6px 12px;
+	border: none;
+	border-radius: 6px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+	transition: all 0.3s ease;
+}
+
+.btn-info {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+}
+
+.btn-info:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 10px rgba(33, 150, 243, 0.3);
+}
+
+.no-results {
+	text-align: center;
+	padding: 50px 20px;
+	color: #666;
+}
+
+.no-results-icon {
+	font-size: 4rem;
+	margin-bottom: 20px;
+	opacity: 0.5;
+}
+
+.no-results h3 {
+	margin-bottom: 10px;
+	color: #2c3e50;
+}
+
+.modal {
+	display: none;
+	position: fixed;
+	z-index: 1000;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+	background-color: white;
+	margin: 10% auto;
+	padding: 0;
+	width: 80%;
+	max-width: 600px;
+	border-radius: 20px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.modal-header {
+	padding: 20px 30px;
+	border-bottom: 1px solid #e0e0e0;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.modal-header h3 {
+	margin: 0;
+	color: #2c3e50;
+}
+
+.modal-close {
+	font-size: 2rem;
+	cursor: pointer;
+	color: #666;
+	transition: color 0.3s ease;
+}
+
+.modal-close:hover {
+	color: #333;
+}
+
+.navigation-section {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px 0;
+}
+
+.btn {
+	padding: 12px 24px;
+	border: none;
+	border-radius: 25px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+	box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+.btn-secondary {
+	background: rgba(255,255,255,0.2);
+	color: white;
+	border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-secondary:hover {
+	background: rgba(255,255,255,0.3);
+	transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+	.admin-container {
+		padding: 15px;
+	}
+
+	.admin-header h1 {
+		font-size: 2rem;
+	}
+
+	.stats-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.admin-table {
+		font-size: 0.8rem;
+	}
+
+	.admin-table th,
+	.admin-table td {
+		padding: 8px 5px;
+	}
+
+	.navigation-section {
+		flex-direction: column;
+		gap: 15px;
+	}
+}
+</style>
+
+<script>
+function showMatchDetails(matchId) {
+	// This would typically fetch match details via AJAX
+	// For now, we'll show a simple modal
+	const modal = document.getElementById('matchDetailsModal');
+	const content = document.getElementById('matchDetailsContent');
+
+	content.innerHTML = `
+		<div style="padding: 20px; text-align: center;">
+			<p>Match details for ID: ${matchId}</p>
+			<p><em>Full match details functionality would be implemented here with AJAX calls to fetch detailed information.</em></p>
+		</div>
+	`;
+
+	modal.style.display = 'block';
+}
+
+function closeModal() {
+	document.getElementById('matchDetailsModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+	const modal = document.getElementById('matchDetailsModal');
+	if (event.target == modal) {
+		modal.style.display = 'none';
+	}
+}
+
+// Add some interactive features
+document.addEventListener('DOMContentLoaded', function() {
+	// Animate stat cards on load
+	const statCards = document.querySelectorAll('.stat-card');
+	statCards.forEach((card, index) => {
+		card.style.opacity = '0';
+		card.style.transform = 'translateY(30px)';
+		setTimeout(() => {
+			card.style.transition = 'all 0.6s ease';
+			card.style.opacity = '1';
+			card.style.transform = 'translateY(0)';
+		}, index * 100);
+	});
+});
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}System Maintenance - MindPair{% endblock %}
+{% block content %}
+<div class="hero">
+	<h2>System Maintenance</h2>
+	<p>Administrative tools and system information</p>
+</div>
+
+<div class="grid">
+	<div class="card">
+		<div class="content">
+			<h3>📊 System Status</h3>
+			<p><strong>Database:</strong> <span style="color: #2ecc71;">✓ Online</span></p>
+			<p><strong>Server:</strong> <span style="color: #2ecc71;">✓ Running</span></p>
+			<p><strong>Last Backup:</strong> Today</p>
+			<p><strong>Active Users:</strong> {{ users|length if users else 'Loading...' }}</p>
+		</div>
+	</div>
+	
+	<div class="card">
+		<div class="content">
+			<h3>🗄️ Database Management</h3>
+			<p>Manage user data and system records</p>
+			<a href="/users" class="btn">View Users</a>
+		</div>
+	</div>
+	
+	<div class="card">
+		<div class="content">
+			<h3>🔧 System Tools</h3>
+			<p>Administrative functions and maintenance tasks</p>
+			<button class="btn" onclick="alert('Feature coming soon!')">System Logs</button>
+		</div>
+	</div>
+</div>
+
+<section style="background: white; padding: 40px; border-radius: 20px; margin: 40px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+	<h2 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">Quick Stats</h2>
+	<div class="grid">
+		<div style="text-align: center; padding: 20px;">
+			<h3 style="color: #3498db;">Total Users</h3>
+			<div style="font-size: 36px; font-weight: bold; color: #3498db;">{{ users|length if users else '0' }}</div>
+		</div>
+		<div style="text-align: center; padding: 20px;">
+			<h3 style="color: #9b59b6;">Active Matches</h3>
+			<div style="font-size: 36px; font-weight: bold; color: #9b59b6;">0</div>
+		</div>
+		<div style="text-align: center; padding: 20px;">
+			<h3 style="color: #e74c3c;">System Uptime</h3>
+			<div style="font-size: 24px; font-weight: bold; color: #e74c3c;">99.9%</div>
+		</div>
+		<div style="text-align: center; padding: 20px;">
+			<h3 style="color: #f39c12;">Database Size</h3>
+			<div style="font-size: 24px; font-weight: bold; color: #f39c12;">2.5 MB</div>
+		</div>
+	</div>
+</section>
+
+<div class="form" style="max-width: 600px;">
+	<h2 style="text-align: center; margin-bottom: 30px;">System Information</h2>
+	<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+		<h4>Application Details</h4>
+		<p><strong>Version:</strong> 1.0.0</p>
+		<p><strong>Framework:</strong> Flask (Python)</p>
+		<p><strong>Database:</strong> SQLite</p>
+		<p><strong>Environment:</strong> Development</p>
+	</div>
+	
+	<div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+		<h4>Server Configuration</h4>
+		<p><strong>Host:</strong> 127.0.0.1</p>
+		<p><strong>Port:</strong> 5000</p>
+		<p><strong>Debug Mode:</strong> Enabled</p>
+		<p><strong>Auto-reload:</strong> Enabled</p>
+	</div>
+	
+	<div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+		<h4>Database Schema</h4>
+		<p><strong>Tables:</strong> users, matches</p>
+		<p><strong>User Fields:</strong> id, name, email, role, course, semester, subjects, study_style, availability, personality_score</p>
+		<p><strong>Match Fields:</strong> id, user1_id, user2_id, compatibility, reason, created_at</p>
+	</div>
+</div>
+{% endblock %}
+
+

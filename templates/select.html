@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Select Course & Preferences - MindPair{% endblock %}
+{% block content %}
+<div class="hero">
+	<h2>Select Your Course & Study Preferences</h2>
+	<p>Help us find the perfect study partner by sharing your academic details</p>
+</div>
+
+<div class="form">
+	<h2 style="text-align: center; margin-bottom: 30px;">Course & Study Details</h2>
+	<form method="post">
+		<label>Course Type
+			<select name="course" required>
+				<option value="">Select your course</option>
+				<option value="diploma">Diploma</option>
+				<option value="engineering">Engineering</option>
+				<option value="mba">MBA</option>
+				<option value="degree">Degree</option>
+				<option value="other">Other</option>
+			</select>
+		</label>
+		
+		<label>Current Semester
+			<select name="semester" required>
+				<option value="">Select semester</option>
+				<option value="1st">1st Semester</option>
+				<option value="2nd">2nd Semester</option>
+				<option value="3rd">3rd Semester</option>
+				<option value="4th">4th Semester</option>
+				<option value="5th">5th Semester</option>
+				<option value="6th">6th Semester</option>
+				<option value="7th">7th Semester</option>
+				<option value="8th">8th Semester</option>
+			</select>
+		</label>
+		
+		<label>Current Subjects (comma-separated)
+			<textarea name="subjects" rows="3" placeholder="e.g., Mathematics, HTML, Programming Basics, Fundamentals of Computing" required></textarea>
+		</label>
+		
+		<label>Preferred Daily Study Time (minutes)
+			<select name="daily_time" required>
+				<option value="30">30 minutes</option>
+				<option value="60" selected>1 hour</option>
+				<option value="90">1.5 hours</option>
+				<option value="120">2 hours</option>
+				<option value="180">3 hours</option>
+				<option value="240">4+ hours</option>
+			</select>
+		</label>
+		
+		<label>Study Duration Preference
+			<select name="duration_type" required>
+				<option value="">Select duration</option>
+				<option value="daily">Daily practice (1-2 hours/day)</option>
+				<option value="short-term">Short-term (few days to complete assignment)</option>
+				<option value="unit-based">Unit-based (until unit completion)</option>
+				<option value="semester-long">Semester-long (until final exams)</option>
+			</select>
+		</label>
+		
+		{% if not user %}
+		<label>Email Address (to link your preferences)
+			<input type="email" name="email" required>
+		</label>
+		{% endif %}
+		
+		<button type="submit" class="btn">Save Preferences</button>
+	</form>
+</div>
+
+<div class="grid" style="margin-top: 60px;">
+	<div class="card">
+		<div class="content">
+			<h3>📚 Course Matching</h3>
+			<p>We match you with students from the same course and semester to ensure you're studying the same subjects and syllabus.</p>
+		</div>
+	</div>
+	
+	<div class="card">
+		<div class="content">
+			<h3>⏰ Time Compatibility</h3>
+			<p>Find study partners who are available during your preferred study hours and can commit to your desired study duration.</p>
+		</div>
+	</div>
+	
+	<div class="card">
+		<div class="content">
+			<h3>🎯 Subject Focus</h3>
+			<p>Connect with peers studying the same subjects like Mathematics, HTML, Programming, and other core subjects in your curriculum.</p>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+

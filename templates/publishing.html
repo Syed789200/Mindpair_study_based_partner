@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Publishing - MindPair{% endblock %}
+{% block content %}
+<div class="hero">
+	<h2>Publishing & Content</h2>
+	<p>Share educational content and resources with our student community</p>
+</div>
+
+<div class="grid">
+	<div class="card">
+		<img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=400&auto=format&fit=crop" alt="Study materials">
+		<div class="content">
+			<h3>Study Materials</h3>
+			<p>Publish comprehensive study guides, notes, and resources for Mathematics, Programming, HTML, and other subjects.</p>
+			<a href="/register" class="btn">Publish Content</a>
+		</div>
+	</div>
+	
+	<div class="card">
+		<img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=400&auto=format&fit=crop" alt="Practice tests">
+		<div class="content">
+			<h3>Practice Tests</h3>
+			<p>Create and share practice tests, mock exams, and assessment materials to help students prepare for their exams.</p>
+			<a href="/register" class="btn">Create Tests</a>
+		</div>
+	</div>
+	
+	<div class="card">
+		<img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop" alt="Video tutorials">
+		<div class="content">
+			<h3>Video Tutorials</h3>
+			<p>Share video tutorials and recorded lectures to help students understand complex topics and concepts.</p>
+			<a href="/register" class="btn">Upload Videos</a>
+		</div>
+	</div>
+	
+	<div class="card">
+		<img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=400&auto=format&fit=crop" alt="Research papers">
+		<div class="content">
+			<h3>Research & Articles</h3>
+			<p>Publish research papers, academic articles, and educational insights to contribute to the learning community.</p>
+			<a href="/register" class="btn">Submit Research</a>
+		</div>
+	</div>
+</div>
+
+<section style="background: white; padding: 60px 40px; border-radius: 20px; margin: 40px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+	<h2 style="text-align: center; margin-bottom: 40px; color: #2c3e50;">Content Guidelines</h2>
+	<div class="grid">
+		<div style="padding: 20px;">
+			<h3 style="color: #3498db;">📝 Quality Standards</h3>
+			<ul>
+				<li>Accurate and up-to-date information</li>
+				<li>Clear and well-structured content</li>
+				<li>Appropriate for the target audience</li>
+				<li>Original or properly cited sources</li>
+			</ul>
+		</div>
+		<div style="padding: 20px;">
+			<h3 style="color: #9b59b6;">🎯 Subject Areas</h3>
+			<ul>
+				<li>Mathematics and Statistics</li>
+				<li>Programming and Computer Science</li>
+				<li>HTML, CSS, and Web Development</li>
+				<li>Fundamentals of Computing</li>
+				<li>Engineering Subjects</li>
+				<li>MBA and Business Studies</li>
+			</ul>
+		</div>
+		<div style="padding: 20px;">
+			<h3 style="color: #e74c3c;">📋 Review Process</h3>
+			<ul>
+				<li>Content reviewed by subject experts</li>
+				<li>Quality assurance checks</li>
+				<li>Feedback and improvement suggestions</li>
+				<li>Approval before publication</li>
+			</ul>
+		</div>
+		<div style="padding: 20px;">
+			<h3 style="color: #f39c12;">💡 Best Practices</h3>
+			<ul>
+				<li>Use clear headings and structure</li>
+				<li>Include examples and illustrations</li>
+				<li>Provide practice exercises</li>
+				<li>Update content regularly</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<div class="form" style="max-width: 600px;">
+	<h2 style="text-align: center; margin-bottom: 30px;">Submit Content</h2>
+	<form>
+		<label>Content Title
+			<input type="text" name="title" required>
+		</label>
+		<label>Content Type
+			<select name="type" required>
+				<option value="">Select content type</option>
+				<option value="study-guide">Study Guide</option>
+				<option value="practice-test">Practice Test</option>
+				<option value="video-tutorial">Video Tutorial</option>
+				<option value="research-paper">Research Paper</option>
+				<option value="article">Educational Article</option>
+			</select>
+		</label>
+		<label>Subject Area
+			<select name="subject" required>
+				<option value="">Select subject</option>
+				<option value="mathematics">Mathematics</option>
+				<option value="programming">Programming</option>
+				<option value="html">HTML/CSS</option>
+				<option value="computing">Fundamentals of Computing</option>
+				<option value="engineering">Engineering</option>
+				<option value="mba">MBA</option>
+			</select>
+		</label>
+		<label>Content Description
+			<textarea name="description" rows="4" required></textarea>
+		</label>
+		<label>Author Information
+			<input type="text" name="author" placeholder="Your name and credentials" required>
+		</label>
+		<button type="submit" class="btn">Submit Content</button>
+	</form>
+</div>
+{% endblock %}
+
+

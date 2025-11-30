@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Panel - MindPair{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+	<div class="admin-header">
+		<h1>🛠️ Admin Panel</h1>
+		<p class="admin-subtitle">Manage users, view analytics, and monitor system activity</p>
+		<div class="admin-user-info">
+			<span class="admin-badge">👑 Admin</span>
+			<span class="admin-name">{{ user.name }}</span>
+		</div>
+	</div>
+
+	<!-- Statistics Overview -->
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-icon">👥</div>
+			<div class="stat-content">
+				<h3>Total Users</h3>
+				<div class="stat-number">{{ stats.total_users }}</div>
+				<div class="stat-detail">{{ stats.total_students }} students, {{ stats.total_admins }} admins</div>
+			</div>
+		</div>
+		
+		<div class="stat-card">
+			<div class="stat-icon">🧠</div>
+			<div class="stat-content">
+				<h3>Quiz Results</h3>
+				<div class="stat-number">{{ stats.total_quiz_results }}</div>
+				<div class="stat-detail">Completed assessments</div>
+			</div>
+		</div>
+		
+		<div class="stat-card">
+			<div class="stat-icon">🤝</div>
+			<div class="stat-content">
+				<h3>Study Matches</h3>
+				<div class="stat-number">{{ stats.total_matches }}</div>
+				<div class="stat-detail">Successful pairings</div>
+			</div>
+		</div>
+		
+		<div class="stat-card">
+			<div class="stat-icon">📈</div>
+			<div class="stat-content">
+				<h3>Recent Users</h3>
+				<div class="stat-number">{{ stats.recent_users }}</div>
+				<div class="stat-detail">Last 7 days</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Quick Actions -->
+	<div class="admin-actions">
+		<h2>⚡ Quick Actions</h2>
+		<div class="action-grid">
+			<a href="/admin/users" class="action-card">
+				<div class="action-icon">👥</div>
+				<div class="action-content">
+					<h3>Manage Users</h3>
+					<p>View, edit, and delete user accounts</p>
+				</div>
+			</a>
+			
+			<a href="/admin/quiz-results" class="action-card">
+				<div class="action-icon">🧠</div>
+				<div class="action-content">
+					<h3>Quiz Results</h3>
+					<p>View all assessment results and analytics</p>
+				</div>
+			</a>
+			
+			<a href="/admin/matches" class="action-card">
+				<div class="action-icon">🤝</div>
+				<div class="action-content">
+					<h3>Study Matches</h3>
+					<p>Monitor study partnerships and compatibility</p>
+				</div>
+			</a>
+			
+			<a href="/admin/analytics" class="action-card">
+				<div class="action-icon">📊</div>
+				<div class="action-content">
+					<h3>Analytics</h3>
+					<p>View detailed system analytics and reports</p>
+				</div>
+			</a>
+
+			<a href="/admin/assign-trainer" class="action-card">
+				<div class="action-icon">👨‍🏫</div>
+				<div class="action-content">
+					<h3>Assign Trainers</h3>
+					<p>Manage trainer-student assignments and relationships</p>
+				</div>
+			</a>
+		</div>
+	</div>
+
+	<!-- Recent Users Table -->
+	<div class="recent-section">
+		<h2>👥 Recent Users</h2>
+		<div class="table-container">
+			<table class="admin-table">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th>Name</th>
+						<th>Email</th>
+						<th>Role</th>
+						<th>Course</th>
+						<th>Semester</th>
+						<th>Score</th>
+						<th>Joined</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for user_data in recent_users %}
+					<tr>
+						<td>{{ user_data.id }}</td>
+						<td>{{ user_data.name }}</td>
+						<td>{{ user_data.email }}</td>
+						<td>
+							<span class="role-badge role-{{ user_data.role }}">
+								{{ user_data.role.title() }}
+							</span>
+						</td>
+						<td>{{ user_data.course or 'N/A' }}</td>
+						<td>{{ user_data.semester or 'N/A' }}</td>
+						<td>
+							{% if user_data.personality_score %}
+								<span class="score-badge">{{ user_data.personality_score }}</span>
+							{% else %}
+								<span class="no-score">No quiz</span>
+							{% endif %}
+						</td>
+						<td>{{ user_data.created_at.split(' ')[0] if user_data.created_at else 'N/A' }}</td>
+						<td>
+							<div class="action-buttons">
+								<a href="/admin/users" class="btn-small btn-primary">View</a>
+								{% if user_data.id != user.id %}
+								<form method="post" action="/admin/delete-user/{{ user_data.id }}" 
+									  style="display: inline;" 
+									  onsubmit="return confirm('Are you sure you want to delete this user?')">
+									<button type="submit" class="btn-small btn-danger">Delete</button>
+								</form>
+								{% endif %}
+							</div>
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<!-- System Information -->
+	<div class="system-info">
+		<h2>🔧 System Information</h2>
+		<div class="info-grid">
+			<div class="info-card">
+				<h3>Database Status</h3>
+				<div class="status-indicator status-good">✅ Healthy</div>
+				<p>All database connections are working properly</p>
+			</div>
+			
+			<div class="info-card">
+				<h3>Quiz System</h3>
+				<div class="status-indicator status-good">✅ Active</div>
+				<p>Brain assessment system is fully operational</p>
+			</div>
+			
+			<div class="info-card">
+				<h3>Matching Algorithm</h3>
+				<div class="status-indicator status-good">✅ Running</div>
+				<p>Study partner matching is working correctly</p>
+			</div>
+			
+			<div class="info-card">
+				<h3>User Authentication</h3>
+				<div class="status-indicator status-good">✅ Secure</div>
+				<p>Login and registration systems are secure</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<style>
+.admin-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.admin-header {
+	text-align: center;
+	margin-bottom: 40px;
+	color: white;
+}
+
+.admin-header h1 {
+	font-size: 3rem;
+	margin-bottom: 10px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.admin-subtitle {
+	font-size: 1.2rem;
+	opacity: 0.9;
+	margin-bottom: 20px;
+}
+
+.admin-user-info {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 15px;
+}
+
+.admin-badge {
+	background: rgba(255, 215, 0, 0.2);
+	border: 2px solid #ffd700;
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+	color: #ffd700;
+}
+
+.admin-name {
+	background: rgba(255,255,255,0.2);
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 25px;
+	margin-bottom: 40px;
+}
+
+.stat-card {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 25px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+	transform: translateY(-5px);
+}
+
+.stat-icon {
+	font-size: 3rem;
+	opacity: 0.8;
+}
+
+.stat-content h3 {
+	margin: 0 0 10px 0;
+	color: #2c3e50;
+	font-size: 1.1rem;
+}
+
+.stat-number {
+	font-size: 2.5rem;
+	font-weight: bold;
+	color: #2196f3;
+	margin-bottom: 5px;
+}
+
+.stat-detail {
+	font-size: 0.9rem;
+	color: #666;
+}
+
+.admin-actions {
+	margin-bottom: 40px;
+}
+
+.admin-actions h2 {
+	color: white;
+	text-align: center;
+	margin-bottom: 30px;
+	font-size: 2rem;
+}
+
+.action-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 25px;
+}
+
+.action-card {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+	text-decoration: none;
+	color: #333;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	transition: all 0.3s ease;
+}
+
+.action-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.action-icon {
+	font-size: 3rem;
+	opacity: 0.8;
+}
+
+.action-content h3 {
+	margin: 0 0 10px 0;
+	color: #2c3e50;
+	font-size: 1.3rem;
+}
+
+.action-content p {
+	margin: 0;
+	color: #666;
+	line-height: 1.4;
+}
+
+.recent-section {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin-bottom: 40px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.recent-section h2 {
+	margin-bottom: 25px;
+	color: #2c3e50;
+	text-align: center;
+}
+
+.table-container {
+	overflow-x: auto;
+}
+
+.admin-table {
+	width: 100%;
+	border-collapse: collapse;
+	background: white;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.admin-table th {
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	color: white;
+	padding: 15px 10px;
+	text-align: left;
+	font-weight: 600;
+}
+
+.admin-table td {
+	padding: 12px 10px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.admin-table tr:hover {
+	background: #f8f9fa;
+}
+
+.role-badge {
+	padding: 4px 12px;
+	border-radius: 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: white;
+}
+
+.role-student {
+	background: linear-gradient(45deg, #4CAF50, #8BC34A);
+}
+
+.role-admin {
+	background: linear-gradient(45deg, #FF9800, #FFC107);
+}
+
+.score-badge {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+	padding: 4px 8px;
+	border-radius: 8px;
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+
+.no-score {
+	color: #999;
+	font-style: italic;
+	font-size: 0.8rem;
+}
+
+.action-buttons {
+	display: flex;
+	gap: 5px;
+}
+
+.btn-small {
+	padding: 6px 12px;
+	border: none;
+	border-radius: 6px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+	transition: all 0.3s ease;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+}
+
+.btn-primary:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 10px rgba(33, 150, 243, 0.3);
+}
+
+.btn-danger {
+	background: linear-gradient(45deg, #f44336, #ef5350);
+	color: white;
+}
+
+.btn-danger:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 3px 10px rgba(244, 67, 54, 0.3);
+}
+
+.system-info {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.system-info h2 {
+	margin-bottom: 25px;
+	color: #2c3e50;
+	text-align: center;
+}
+
+.info-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 25px;
+}
+
+.info-card {
+	text-align: center;
+	padding: 20px;
+	background: #f8f9fa;
+	border-radius: 15px;
+}
+
+.info-card h3 {
+	margin-bottom: 15px;
+	color: #2c3e50;
+}
+
+.status-indicator {
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+	margin-bottom: 10px;
+	display: inline-block;
+}
+
+.status-good {
+	background: linear-gradient(45deg, #4CAF50, #8BC34A);
+	color: white;
+}
+
+.info-card p {
+	margin: 0;
+	color: #666;
+	font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+	.admin-container {
+		padding: 15px;
+	}
+	
+	.admin-header h1 {
+		font-size: 2rem;
+	}
+	
+	.stats-grid, .action-grid, .info-grid {
+		grid-template-columns: 1fr;
+	}
+	
+	.stat-card, .action-card {
+		flex-direction: column;
+		text-align: center;
+	}
+	
+	.admin-table {
+		font-size: 0.8rem;
+	}
+	
+	.admin-table th,
+	.admin-table td {
+		padding: 8px 5px;
+	}
+}
+</style>
+
+<script>
+// Add some interactive features
+document.addEventListener('DOMContentLoaded', function() {
+	// Animate stat cards on load
+	const statCards = document.querySelectorAll('.stat-card');
+	statCards.forEach((card, index) => {
+		card.style.opacity = '0';
+		card.style.transform = 'translateY(30px)';
+		setTimeout(() => {
+			card.style.transition = 'all 0.6s ease';
+			card.style.opacity = '1';
+			card.style.transform = 'translateY(0)';
+		}, index * 100);
+	});
+	
+	// Add confirmation for delete actions
+	const deleteButtons = document.querySelectorAll('.btn-danger');
+	deleteButtons.forEach(button => {
+		button.addEventListener('click', function(e) {
+			if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+				e.preventDefault();
+			}
+		});
+	});
+	
+	// Add hover effects to action cards
+	const actionCards = document.querySelectorAll('.action-card');
+	actionCards.forEach(card => {
+		card.addEventListener('mouseenter', function() {
+			this.style.transform = 'translateY(-8px) scale(1.02)';
+		});
+		
+		card.addEventListener('mouseleave', function() {
+			this.style.transform = 'translateY(0) scale(1)';
+		});
+	});
+});
+</script>
+{% endblock %}

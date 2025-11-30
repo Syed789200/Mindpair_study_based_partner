@@ -1,0 +1,484 @@
+{% extends 'base.html' %}
+
+{% block title %}System Analytics - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+	<div class="admin-header">
+		<h1>📊 System Analytics Dashboard</h1>
+		<p class="admin-subtitle">Comprehensive insights into platform usage and performance</p>
+		<div class="admin-user-info">
+			<span class="admin-badge">👑 Admin</span>
+			<span class="admin-name">{{ user.name }}</span>
+		</div>
+	</div>
+
+	<!-- Key Metrics Overview -->
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-icon">👥</div>
+			<div class="stat-content">
+				<h3>Total Users</h3>
+				<div class="stat-number">{{ analytics.total_users }}</div>
+				<div class="stat-detail">{{ analytics.total_students }} students, {{ analytics.total_trainers }} trainers, {{ analytics.total_admins }} admins</div>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">🧠</div>
+			<div class="stat-content">
+				<h3>Quiz Completions</h3>
+				<div class="stat-number">{{ analytics.total_quiz_results }}</div>
+				<div class="stat-detail">Average score: {{ analytics.avg_quiz_score }}</div>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">🤝</div>
+			<div class="stat-content">
+				<h3>Study Matches</h3>
+				<div class="stat-number">{{ analytics.total_matches }}</div>
+				<div class="stat-detail">Avg compatibility: {{ analytics.avg_compatibility }}%</div>
+			</div>
+		</div>
+
+		<div class="stat-card">
+			<div class="stat-icon">👨‍🏫</div>
+			<div class="stat-content">
+				<h3>Active Assignments</h3>
+				<div class="stat-number">{{ analytics.active_assignments }}</div>
+				<div class="stat-detail">of {{ analytics.total_assignments }} total</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Recent Activity -->
+	<div class="activity-section">
+		<h2>📈 Recent Activity (Last 30 Days)</h2>
+		<div class="activity-grid">
+			<div class="activity-card">
+				<div class="activity-icon">👤</div>
+				<div class="activity-content">
+					<h3>New Users</h3>
+					<div class="activity-number">{{ analytics.recent_users }}</div>
+					<p>Joined in the last 30 days</p>
+				</div>
+			</div>
+
+			<div class="activity-card">
+				<div class="activity-icon">🧠</div>
+				<div class="activity-content">
+					<h3>Quiz Taken</h3>
+					<div class="activity-number">{{ analytics.recent_quiz_results }}</div>
+					<p>Assessments completed recently</p>
+				</div>
+			</div>
+
+			<div class="activity-card">
+				<div class="activity-icon">🤝</div>
+				<div class="activity-content">
+					<h3>New Matches</h3>
+					<div class="activity-number">{{ analytics.recent_matches }}</div>
+					<p>Partnerships formed recently</p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Popular Subjects -->
+	<div class="subjects-section">
+		<h2>📚 Popular Subjects</h2>
+		<div class="subjects-grid">
+			{% for subject in analytics.popular_subjects %}
+			<div class="subject-card">
+				<div class="subject-name">{{ subject.subjects }}</div>
+				<div class="subject-count">{{ subject.count }} users</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+
+	<!-- Study Styles Distribution -->
+	<div class="styles-section">
+		<h2>🎓 Study Style Preferences</h2>
+		<div class="styles-grid">
+			{% for style in analytics.study_styles %}
+			<div class="style-card">
+				<div class="style-name">{{ style.study_style }}</div>
+				<div class="style-count">{{ style.count }} users</div>
+				<div class="style-percentage">
+					{{ ((style.count / analytics.total_users) * 100) | round(1) }}%
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+
+	<!-- Quiz Score Distribution -->
+	<div class="scores-section">
+		<h2>📊 Quiz Score Insights</h2>
+		<div class="scores-grid">
+			<div class="score-card">
+				<h3>Average Score</h3>
+				<div class="score-value">{{ analytics.avg_quiz_score }}</div>
+				<p>out of 100</p>
+			</div>
+
+			<div class="score-card">
+				<h3>Highest Score</h3>
+				<div class="score-value">{{ analytics.max_quiz_score }}</div>
+				<p>maximum achieved</p>
+			</div>
+
+			<div class="score-card">
+				<h3>Lowest Score</h3>
+				<div class="score-value">{{ analytics.min_quiz_score }}</div>
+				<p>minimum achieved</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Navigation -->
+	<div class="navigation-section">
+		<a href="/admin" class="btn btn-secondary">← Back to Admin Panel</a>
+		<a href="/admin/quiz-results" class="btn btn-primary">View Quiz Results →</a>
+	</div>
+</div>
+
+<style>
+.admin-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.admin-header {
+	text-align: center;
+	margin-bottom: 40px;
+	color: white;
+}
+
+.admin-header h1 {
+	font-size: 3rem;
+	margin-bottom: 10px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.admin-subtitle {
+	font-size: 1.2rem;
+	opacity: 0.9;
+	margin-bottom: 20px;
+}
+
+.admin-user-info {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 15px;
+}
+
+.admin-badge {
+	background: rgba(255, 215, 0, 0.2);
+	border: 2px solid #ffd700;
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+	color: #ffd700;
+}
+
+.admin-name {
+	background: rgba(255,255,255,0.2);
+	padding: 8px 16px;
+	border-radius: 20px;
+	font-weight: 600;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 25px;
+	margin-bottom: 40px;
+}
+
+.stat-card {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 25px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+	transform: translateY(-5px);
+}
+
+.stat-icon {
+	font-size: 3rem;
+	opacity: 0.8;
+}
+
+.stat-content h3 {
+	margin: 0 0 10px 0;
+	color: #2c3e50;
+	font-size: 1.1rem;
+}
+
+.stat-number {
+	font-size: 2.5rem;
+	font-weight: bold;
+	color: #2196f3;
+	margin-bottom: 5px;
+}
+
+.stat-detail {
+	font-size: 0.9rem;
+	color: #666;
+	line-height: 1.4;
+}
+
+.activity-section {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin-bottom: 40px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.activity-section h2 {
+	margin-bottom: 25px;
+	color: #2c3e50;
+	text-align: center;
+}
+
+.activity-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 25px;
+}
+
+.activity-card {
+	background: #f8f9fa;
+	border-radius: 15px;
+	padding: 20px;
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	transition: transform 0.3s ease;
+}
+
+.activity-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.activity-icon {
+	font-size: 2.5rem;
+	opacity: 0.8;
+}
+
+.activity-content h3 {
+	margin: 0 0 5px 0;
+	color: #2c3e50;
+	font-size: 1rem;
+}
+
+.activity-number {
+	font-size: 2rem;
+	font-weight: bold;
+	color: #2196f3;
+	margin-bottom: 5px;
+}
+
+.activity-content p {
+	margin: 0;
+	font-size: 0.9rem;
+	color: #666;
+}
+
+.subjects-section, .styles-section, .scores-section {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin-bottom: 40px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.subjects-section h2, .styles-section h2, .scores-section h2 {
+	margin-bottom: 25px;
+	color: #2c3e50;
+	text-align: center;
+}
+
+.subjects-grid, .styles-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 15px;
+}
+
+.subject-card, .style-card {
+	background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+	border-radius: 12px;
+	padding: 15px;
+	text-align: center;
+	transition: transform 0.3s ease;
+}
+
+.subject-card:hover, .style-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.subject-name, .style-name {
+	font-weight: 600;
+	color: #2c3e50;
+	margin-bottom: 5px;
+}
+
+.subject-count, .style-count {
+	color: #666;
+	font-size: 0.9rem;
+}
+
+.style-percentage {
+	font-size: 0.8rem;
+	color: #2196f3;
+	font-weight: 600;
+	margin-top: 5px;
+}
+
+.scores-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 25px;
+}
+
+.score-card {
+	background: linear-gradient(135deg, #667eea, #764ba2);
+	color: white;
+	border-radius: 15px;
+	padding: 20px;
+	text-align: center;
+	transition: transform 0.3s ease;
+}
+
+.score-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+.score-card h3 {
+	margin: 0 0 10px 0;
+	font-size: 1.1rem;
+	opacity: 0.9;
+}
+
+.score-value {
+	font-size: 2.5rem;
+	font-weight: bold;
+	margin-bottom: 5px;
+}
+
+.score-card p {
+	margin: 0;
+	font-size: 0.9rem;
+	opacity: 0.8;
+}
+
+.navigation-section {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px 0;
+}
+
+.btn {
+	padding: 12px 24px;
+	border: none;
+	border-radius: 25px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+	box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+.btn-secondary {
+	background: rgba(255,255,255,0.2);
+	color: white;
+	border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-secondary:hover {
+	background: rgba(255,255,255,0.3);
+	transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+	.admin-container {
+		padding: 15px;
+	}
+
+	.admin-header h1 {
+		font-size: 2rem;
+	}
+
+	.stats-grid, .activity-grid, .subjects-grid, .styles-grid, .scores-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.navigation-section {
+		flex-direction: column;
+		gap: 15px;
+	}
+}
+</style>
+
+<script>
+// Add some interactive features
+document.addEventListener('DOMContentLoaded', function() {
+	// Animate stat cards on load
+	const statCards = document.querySelectorAll('.stat-card');
+	statCards.forEach((card, index) => {
+		card.style.opacity = '0';
+		card.style.transform = 'translateY(30px)';
+		setTimeout(() => {
+			card.style.transition = 'all 0.6s ease';
+			card.style.opacity = '1';
+			card.style.transform = 'translateY(0)';
+		}, index * 100);
+	});
+
+	// Animate activity cards
+	const activityCards = document.querySelectorAll('.activity-card');
+	activityCards.forEach((card, index) => {
+		setTimeout(() => {
+			card.style.opacity = '0';
+			card.style.transform = 'translateX(-30px)';
+			setTimeout(() => {
+				card.style.transition = 'all 0.6s ease';
+				card.style.opacity = '1';
+				card.style.transform = 'translateX(0)';
+			}, 100);
+		}, index * 150);
+	});
+});
+</script>
+{% endblock %}

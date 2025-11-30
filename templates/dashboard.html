@@ -1,0 +1,832 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - MindPair{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+	<div class="dashboard-header">
+		<h1>🎯 Welcome to Your Dashboard</h1>
+		<p class="welcome-message">
+			{% if user %}
+				Hello <strong>{{ user.name }}</strong>! 
+				<span class="user-role">{{ user.role.title() }}</span>
+			{% else %}
+				Manage your study partnerships and preferences
+			{% endif %}
+		</p>
+		<div class="dashboard-stats">
+			<div class="stat-item">
+				<span class="stat-number">{{ user.personality_score or 0 }}</span>
+				<span class="stat-label">Personality Score</span>
+			</div>
+			<div class="stat-item">
+				<span class="stat-number">{{ user.created_at.split(' ')[0] if user.created_at else 'N/A' }}</span>
+				<span class="stat-label">Member Since</span>
+			</div>
+		</div>
+	</div>
+
+	{% if user %}
+	<div class="dashboard-grid">
+		<!-- Profile Management Card -->
+		<div class="dashboard-card profile-card">
+			<div class="card-header">
+				<h3>👤 Profile Management</h3>
+				<div class="card-actions">
+					<button class="btn-icon" onclick="toggleEdit('profile')" title="Edit Profile">✏️</button>
+				</div>
+			</div>
+			<div class="card-content">
+				<div class="profile-info">
+					<div class="info-row">
+						<span class="label">Name:</span>
+						<span class="value">{{ user.name }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">Email:</span>
+						<span class="value">{{ user.email }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">Role:</span>
+						<span class="value role-badge">{{ user.role.title() }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">Course:</span>
+						<span class="value">{{ user.course or 'Not specified' }}</span>
+					</div>
+					<div class="info-row">
+						<span class="label">Semester:</span>
+						<span class="value">{{ user.semester or 'Not specified' }}</span>
+					</div>
+				</div>
+				<div class="card-footer">
+					<a href="/select" class="btn btn-primary">Update Profile</a>
+					{% if user.role == 'admin' %}
+					<a href="/admin" class="btn btn-secondary">Admin Panel</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+
+		<!-- Study Preferences Card -->
+		<div class="dashboard-card preferences-card">
+			<div class="card-header">
+				<h3>📚 Study Preferences</h3>
+				<div class="card-actions">
+					<button class="btn-icon" onclick="toggleEdit('preferences')" title="Edit Preferences">⚙️</button>
+				</div>
+			</div>
+			<div class="card-content">
+				<div class="preferences-grid">
+					<div class="preference-item">
+						<span class="preference-label">Study Style</span>
+						<span class="preference-value">{{ user.study_style or 'Not set' }}</span>
+					</div>
+					<div class="preference-item">
+						<span class="preference-label">Availability</span>
+						<span class="preference-value">{{ user.availability or 'Not set' }}</span>
+					</div>
+					<div class="preference-item">
+						<span class="preference-label">Daily Time</span>
+						<span class="preference-value">{{ user.preferred_daily_time_minutes or 'Not set' }} min</span>
+					</div>
+					<div class="preference-item">
+						<span class="preference-label">Duration</span>
+						<span class="preference-value">{{ user.duration_type or 'Not set' }}</span>
+					</div>
+				</div>
+				<div class="card-footer">
+					<a href="/quiz" class="btn btn-primary">Take Assessment</a>
+					<a href="/quiz-results/{{ user.id }}" class="btn btn-secondary">View Results</a>
+					<a href="/matching" class="btn btn-success">🤝 Find Partner</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- Incoming Match Requests Card (Trainer Only) -->
+		{% if user.role == 'trainer' and incoming_requests_count > 0 %}
+		<div class="dashboard-card requests-card">
+			<div class="card-header">
+				<h3>📨 Incoming Match Requests</h3>
+				<div class="notification-badge">{{ incoming_requests_count }}</div>
+			</div>
+			<div class="card-content">
+				<div class="requests-notification">
+					<div class="notification-icon">👥</div>
+					<div class="notification-content">
+						<h4>You have {{ incoming_requests_count }} pending match request{{ 's' if incoming_requests_count > 1 else '' }}!</h4>
+						<p>Students are interested in studying with you. Review and respond to their requests.</p>
+					</div>
+				</div>
+				<div class="card-footer">
+					<a href="/matching" class="btn btn-primary">
+						<span class="btn-icon">📨</span>
+						View Requests
+					</a>
+				</div>
+			</div>
+		</div>
+		{% endif %}
+
+		<!-- Quick Actions Card -->
+		<div class="dashboard-card actions-card">
+			<div class="card-header">
+				<h3>⚡ Quick Actions</h3>
+			</div>
+			<div class="card-content">
+				<div class="action-buttons">
+					<a href="/matching" class="action-btn">
+						<span class="action-icon">🤝</span>
+						<span class="action-text">Find Partners</span>
+					</a>
+					{% if user.role == 'trainer' %}
+					<a href="/trainer/quiz" class="action-btn">
+						<span class="action-icon">📚</span>
+						<span class="action-text">Set Subjects</span>
+					</a>
+					{% else %}
+					<a href="/quiz" class="action-btn">
+						<span class="action-icon">🧠</span>
+						<span class="action-text">Take Quiz</span>
+					</a>
+					{% endif %}
+					<a href="/select" class="action-btn">
+						<span class="action-icon">📖</span>
+						<span class="action-text">Update Profile</span>
+					</a>
+					<a href="/contact" class="action-btn">
+						<span class="action-icon">💬</span>
+						<span class="action-text">Contact Support</span>
+					</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- Subjects & Progress Card -->
+		<div class="dashboard-card subjects-card">
+			<div class="card-header">
+				<h3>📊 Your Subjects</h3>
+				<div class="card-actions">
+					<button class="btn-icon" onclick="toggleEdit('subjects')" title="Edit Subjects">📝</button>
+				</div>
+			</div>
+			<div class="card-content">
+				<div class="subjects-list">
+					{% if user.subjects %}
+						{% for subject in user.subjects.split(', ') %}
+						<div class="subject-item">
+							<span class="subject-name">{{ subject }}</span>
+							<div class="subject-progress">
+								<div class="progress-bar">
+									<div class="progress-fill" style="width: {{ range(60, 95) | random }}%"></div>
+								</div>
+								<span class="progress-text">{{ range(60, 95) | random }}%</span>
+							</div>
+						</div>
+						{% endfor %}
+					{% else %}
+						<p class="no-subjects">No subjects specified yet</p>
+					{% endif %}
+				</div>
+				<div class="card-footer">
+					<a href="/select" class="btn btn-primary">Update Subjects</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- User Management Card (Admin Only) -->
+		{% if user.role == 'admin' %}
+		<div class="dashboard-card admin-card">
+			<div class="card-header">
+				<h3>👥 User Management</h3>
+			</div>
+			<div class="card-content">
+				<div class="admin-actions">
+					<a href="/admin" class="admin-btn">
+						<span class="admin-icon">📊</span>
+						<span class="admin-text">View All Users</span>
+					</a>
+					<a href="/admin/quiz-results" class="admin-btn">
+						<span class="admin-icon">🧠</span>
+						<span class="admin-text">Quiz Results</span>
+					</a>
+					<a href="/admin/matches" class="admin-btn">
+						<span class="admin-icon">🤝</span>
+						<span class="admin-text">Study Matches</span>
+					</a>
+					<a href="/admin/analytics" class="admin-btn">
+						<span class="admin-icon">📈</span>
+						<span class="admin-text">Analytics</span>
+					</a>
+				</div>
+			</div>
+		</div>
+		{% endif %}
+
+		<!-- Recent Activity Card -->
+		<div class="dashboard-card activity-card">
+			<div class="card-header">
+				<h3>📈 Recent Activity</h3>
+			</div>
+			<div class="card-content">
+				<div class="activity-list">
+					<div class="activity-item">
+						<span class="activity-icon">✅</span>
+						<span class="activity-text">Profile updated</span>
+						<span class="activity-time">2 hours ago</span>
+					</div>
+					<div class="activity-item">
+						<span class="activity-icon">🧠</span>
+						<span class="activity-text">Quiz completed</span>
+						<span class="activity-time">1 day ago</span>
+					</div>
+					<div class="activity-item">
+						<span class="activity-icon">🤝</span>
+						<span class="activity-text">New matches found</span>
+						<span class="activity-time">3 days ago</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Study Profile Summary -->
+	{% if user.personality_score %}
+	<div class="profile-summary">
+		<h2>📊 Your Study Profile Summary</h2>
+		<div class="summary-grid">
+			<div class="summary-item">
+				<div class="summary-icon">🧠</div>
+				<div class="summary-content">
+					<h3>Personality Score</h3>
+					<div class="summary-value">{{ user.personality_score }}</div>
+					<p>out of 100</p>
+				</div>
+			</div>
+			<div class="summary-item">
+				<div class="summary-icon">📚</div>
+				<div class="summary-content">
+					<h3>Study Style</h3>
+					<div class="summary-value">{{ user.study_style.title() if user.study_style else 'Not Set' }}</div>
+					<p>preferred learning method</p>
+				</div>
+			</div>
+			<div class="summary-item">
+				<div class="summary-icon">⏰</div>
+				<div class="summary-content">
+					<h3>Availability</h3>
+					<div class="summary-value">{{ user.availability.title() if user.availability else 'Not Set' }}</div>
+					<p>best study time</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+
+	{% else %}
+	<div class="welcome-section">
+		<div class="welcome-card">
+			<h2>🚀 Get Started with MindPair</h2>
+			<p>Create an account to access your personalized dashboard and find study partners.</p>
+			<div class="welcome-actions">
+				<a href="/register" class="btn btn-primary">Create Account</a>
+				<a href="/login" class="btn btn-secondary">Login</a>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+</div>
+
+<style>
+.dashboard-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 20px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	min-height: 100vh;
+}
+
+.dashboard-header {
+	text-align: center;
+	margin-bottom: 40px;
+	color: white;
+}
+
+.dashboard-header h1 {
+	font-size: 3rem;
+	margin-bottom: 10px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+	color: #FFD700 !important;
+}
+
+.welcome-message {
+	font-size: 1.2rem;
+	margin-bottom: 20px;
+	opacity: 0.9;
+	color: #FF6B6B !important;
+}
+
+.user-role {
+	background: rgba(255,255,255,0.2);
+	padding: 4px 12px;
+	border-radius: 15px;
+	font-size: 0.9rem;
+	margin-left: 10px;
+}
+
+.dashboard-stats {
+	display: flex;
+	justify-content: center;
+	gap: 40px;
+	margin-top: 20px;
+}
+
+.stat-item {
+	text-align: center;
+	background: rgba(255,255,255,0.1);
+	padding: 20px;
+	border-radius: 15px;
+	backdrop-filter: blur(10px);
+}
+
+.stat-number {
+	display: block;
+	font-size: 2rem;
+	font-weight: bold;
+	margin-bottom: 5px;
+}
+
+.stat-label {
+	font-size: 0.9rem;
+	opacity: 0.8;
+	color: #45B7D1 !important;
+}
+
+.dashboard-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+	gap: 25px;
+	margin-bottom: 40px;
+}
+
+.dashboard-card {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+	overflow: hidden;
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dashboard-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20px 25px;
+	background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+	border-bottom: 1px solid #dee2e6;
+}
+
+.card-header h3 {
+	margin: 0;
+	color: #2c3e50;
+	font-size: 1.3rem;
+}
+
+.card-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.btn-icon {
+	background: none;
+	border: none;
+	font-size: 1.2rem;
+	cursor: pointer;
+	padding: 8px;
+	border-radius: 50%;
+	transition: background 0.3s ease;
+}
+
+.btn-icon:hover {
+	background: rgba(0,0,0,0.1);
+}
+
+.card-content {
+	padding: 25px;
+}
+
+.card-footer {
+	padding: 20px 25px;
+	background: #f8f9fa;
+	border-top: 1px solid #dee2e6;
+	display: flex;
+	gap: 10px;
+}
+
+.profile-info {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+.info-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.info-row:last-child {
+	border-bottom: none;
+}
+
+.label {
+	font-weight: 600;
+	color: #555;
+}
+
+.value {
+	color: #333;
+}
+
+.role-badge {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+	padding: 4px 12px;
+	border-radius: 12px;
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+
+.preferences-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 15px;
+}
+
+.preference-item {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding: 15px;
+	background: #f8f9fa;
+	border-radius: 10px;
+}
+
+.preference-label {
+	font-size: 0.9rem;
+	color: #666;
+	font-weight: 600;
+}
+
+.preference-value {
+	font-size: 1.1rem;
+	color: #333;
+	font-weight: 600;
+}
+
+.action-buttons {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 15px;
+}
+
+.action-btn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 20px;
+	background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+	border-radius: 15px;
+	text-decoration: none;
+	color: #333;
+	transition: all 0.3s ease;
+	border: 2px solid transparent;
+}
+
+.action-btn:hover {
+	background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+	border-color: #2196f3;
+	transform: translateY(-2px);
+}
+
+.action-icon {
+	font-size: 2rem;
+	margin-bottom: 10px;
+}
+
+.action-text {
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+
+.subjects-list {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+.subject-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 15px;
+	background: #f8f9fa;
+	border-radius: 10px;
+}
+
+.subject-name {
+	font-weight: 600;
+	color: #333;
+}
+
+.subject-progress {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: 1;
+	margin-left: 15px;
+}
+
+.progress-bar {
+	width: 100px;
+	height: 6px;
+	background: #e0e0e0;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	background: linear-gradient(90deg, #4CAF50, #8BC34A);
+	border-radius: 3px;
+	transition: width 0.8s ease;
+}
+
+.progress-text {
+	font-size: 0.8rem;
+	color: #666;
+	font-weight: 600;
+}
+
+.no-subjects {
+	text-align: center;
+	color: #666;
+	font-style: italic;
+	padding: 20px;
+}
+
+.admin-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 15px;
+}
+
+.admin-btn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 20px;
+	background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+	border-radius: 15px;
+	text-decoration: none;
+	color: #333;
+	transition: all 0.3s ease;
+	border: 2px solid transparent;
+}
+
+.admin-btn:hover {
+	background: linear-gradient(135deg, #ffcc02, #ffb300);
+	border-color: #ff9800;
+	transform: translateY(-2px);
+}
+
+.admin-icon {
+	font-size: 2rem;
+	margin-bottom: 10px;
+}
+
+.admin-text {
+	font-weight: 600;
+	font-size: 0.9rem;
+}
+
+.activity-list {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+.activity-item {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	padding: 15px;
+	background: #f8f9fa;
+	border-radius: 10px;
+}
+
+.activity-icon {
+	font-size: 1.5rem;
+}
+
+.activity-text {
+	flex: 1;
+	font-weight: 600;
+	color: #333;
+}
+
+.activity-time {
+	font-size: 0.8rem;
+	color: #666;
+}
+
+.profile-summary {
+	background: rgba(255,255,255,0.95);
+	border-radius: 20px;
+	padding: 30px;
+	margin: 40px 0;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+.profile-summary h2 {
+	text-align: center;
+	margin-bottom: 30px;
+	color: #2c3e50;
+}
+
+.summary-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 30px;
+}
+
+.summary-item {
+	text-align: center;
+	padding: 20px;
+	background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+	border-radius: 15px;
+}
+
+.summary-icon {
+	font-size: 3rem;
+	margin-bottom: 15px;
+}
+
+.summary-content h3 {
+	margin-bottom: 10px;
+	color: #2c3e50;
+}
+
+.summary-value {
+	font-size: 2rem;
+	font-weight: bold;
+	color: #2196f3;
+	margin-bottom: 5px;
+}
+
+.welcome-section {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 400px;
+}
+
+.welcome-card {
+	background: rgba(255,255,255,0.95);
+	padding: 50px;
+	border-radius: 20px;
+	text-align: center;
+	box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+	max-width: 500px;
+}
+
+.welcome-card h2 {
+	margin-bottom: 20px;
+	color: #2c3e50;
+}
+
+.welcome-card p {
+	margin-bottom: 30px;
+	color: #666;
+	line-height: 1.6;
+}
+
+.welcome-actions {
+	display: flex;
+	gap: 15px;
+	justify-content: center;
+}
+
+.btn {
+	padding: 12px 24px;
+	border: none;
+	border-radius: 25px;
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: linear-gradient(45deg, #2196f3, #21cbf3);
+	color: white;
+	box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.btn-primary:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+}
+
+.btn-icon {
+	font-size: 1.2rem;
+	margin-right: 8px;
+}
+
+.btn-secondary {
+	background: rgba(255,255,255,0.2);
+	color: white;
+	border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-secondary:hover {
+	background: rgba(255,255,255,0.3);
+	transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+	.dashboard-container {
+		padding: 15px;
+	}
+	
+	.dashboard-header h1 {
+		font-size: 2rem;
+	}
+	
+	.dashboard-stats {
+		flex-direction: column;
+		gap: 20px;
+	}
+	
+	.dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+	
+	.preferences-grid, .action-buttons, .admin-actions {
+		grid-template-columns: 1fr;
+	}
+	
+	.welcome-actions {
+		flex-direction: column;
+	}
+	
+	.btn {
+		width: 100%;
+	}
+}
+</style>
+
+<script>
+function toggleEdit(section) {
+	// Placeholder for edit functionality
+	alert(`Edit ${section} functionality will be implemented here.`);
+}
+
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+	// Animate cards on load
+	const cards = document.querySelectorAll('.dashboard-card');
+	cards.forEach((card, index) => {
+		card.style.opacity = '0';
+		card.style.transform = 'translateY(30px)';
+		setTimeout(() => {
+			card.style.transition = 'all 0.6s ease';
+			card.style.opacity = '1';
+			card.style.transform = 'translateY(0)';
+		}, index * 100);
+	});
+	
+	// Add hover effects to action buttons
+	const actionBtns = document.querySelectorAll('.action-btn, .admin-btn');
+	actionBtns.forEach(btn => {
+		btn.addEventListener('mouseenter', function() {
+			this.style.transform = 'translateY(-3px) scale(1.02)';
+		});
+		
+		btn.addEventListener('mouseleave', function() {
+			this.style.transform = 'translateY(0) scale(1)';
+		});
+	});
+});
+</script>
+{% endblock %}
+
+

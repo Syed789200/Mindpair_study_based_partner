@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Matches</h2>
+{% if user %}
+<p>Signed in as {{ user.name }} ({{ user.email }})</p>
+{% endif %}
+<table class="table">
+	<tr><th>Name</th><th>Study Style</th><th>Availability</th><th>Compatibility</th></tr>
+	{% for m in matches %}
+	<tr><td>{{ m.name }}</td><td>{{ m.study_style }}</td><td>{{ m.availability }}</td><td>{{ m.compatibility }}</td></tr>
+	{% endfor %}
+</table>
+{% endblock %}

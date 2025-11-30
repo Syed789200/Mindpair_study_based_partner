@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+	<div class="hero-content">
+		<h1>🧠 MindPair - Your Perfect Study Partner Match</h1>
+		<h2>Find your best study partner in your class/semester</h2>
+		<p>MindPair connects Diploma, Engineering, MBA, and Degree students with peers learning the same subjects now.</p>
+		<p>MindPair revolutionizes study partner matching by combining academic performance data with comprehensive personality assessments. Our advanced algorithm analyzes MBTI personality types, learning preferences, and study habits to create optimal study partnerships that enhance academic success and personal growth.</p>
+		<div class="hero-actions">
+			<a class="btn btn-primary" href="/register">🎓 Student Registration</a>
+			<a class="btn btn-secondary" href="/trainer/register">👨‍🏫 Become a Trainer</a>
+			<a class="btn btn-outline" href="/admin/login">⚙️ Admin Access</a>
+		</div>
+	</div>
+	<div class="hero-image">
+		<img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600&auto=format&fit=crop" alt="Students studying together">
+	</div>
+</section>
+
+<section class="user-types-section">
+	<div class="container">
+		<h2>Choose Your Path</h2>
+		<div class="user-types-grid">
+			<div class="user-type-card student-card">
+				<div class="user-type-icon">🎓</div>
+				<h3>For Students</h3>
+				<p>Take our MBTI personality assessment and get matched with compatible study partners who share your learning style and academic goals.</p>
+				<ul class="benefits-list">
+					<li>✅ MBTI Personality Matching</li>
+					<li>✅ Subject-Based Pairing</li>
+					<li>✅ Study Style Compatibility</li>
+					<li>✅ Academic Performance Analysis</li>
+				</ul>
+				<div class="card-actions">
+					<a href="/register" class="btn btn-primary">Join as Student</a>
+					<a href="/login" class="btn btn-outline">Student Login</a>
+				</div>
+			</div>
+
+			<div class="user-type-card trainer-card">
+				<div class="user-type-icon">👨‍🏫</div>
+				<h3>For Trainers</h3>
+				<p>Share your expertise and help students excel. Select your teaching subjects and connect with motivated learners seeking guidance.</p>
+				<ul class="benefits-list">
+					<li>✅ Flexible Teaching Schedule</li>
+					<li>✅ Subject Expertise Selection</li>
+					<li>✅ Professional Development</li>
+					<li>✅ Competitive Compensation</li>
+				</ul>
+				<div class="card-actions">
+					<a href="/trainer/register" class="btn btn-primary">Become a Trainer</a>
+					<a href="/trainer/login" class="btn btn-outline">Trainer Login</a>
+				</div>
+			</div>
+
+			<div class="user-type-card admin-card">
+				<div class="user-type-icon">⚙️</div>
+				<h3>For Administrators</h3>
+				<p>Manage users, monitor platform activity, and ensure optimal study partner matching across the institution.</p>
+				<ul class="benefits-list">
+					<li>✅ User Management</li>
+					<li>✅ Analytics Dashboard</li>
+					<li>✅ System Monitoring</li>
+					<li>✅ Data Export Tools</li>
+				</ul>
+				<div class="card-actions">
+					<a href="/admin/login" class="btn btn-primary">Admin Login</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="features-section">
+	<div class="container">
+		<h2>Why Choose MindPair?</h2>
+		<div class="features-grid">
+			<div class="feature-card">
+				<div class="feature-icon">🧠</div>
+				<h3>MBTI Personality Matching</h3>
+				<p>Advanced Myers-Briggs Type Indicator assessment creates detailed personality profiles for accurate partner compatibility analysis.</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">📊</div>
+				<h3>Academic Performance Integration</h3>
+				<p>Combines personality traits with academic data to form balanced study pairs that complement each other's strengths and weaknesses.</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">🔄</div>
+				<h3>Dynamic Re-matching</h3>
+				<p>Provides intelligent re-matching options when user interests, schedules, or learning goals evolve over time.</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">⚖️</div>
+				<h3>Motivation & Compatibility</h3>
+				<p>Considers motivation levels and compatibility factors to form effective, balanced study partnerships.</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">🎯</div>
+				<h3>Personalized Learning</h3>
+				<p>Promotes adaptive learning by suggesting partners who complement each other's cognitive styles and study approaches.</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">🌐</div>
+				<h3>User-Friendly Interface</h3>
+				<p>Simple, accessible web interface built with Python (Flask) and modern HTML/CSS for seamless user experience.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+.features-section {
+	padding: 60px 20px;
+	background: rgba(255,255,255,0.05);
+}
+
+.container {
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+.features-section h2 {
+	text-align: center;
+	color: white;
+	font-size: 2.5rem;
+	margin-bottom: 40px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.features-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+	gap: 30px;
+}
+
+.feature-card {
+	background: rgba(255,255,255,0.95);
+	border-radius: 15px;
+	padding: 30px;
+	text-align: center;
+	box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+	transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+	transform: translateY(-5px);
+}
+
+.feature-icon {
+	font-size: 3rem;
+	margin-bottom: 20px;
+}
+
+.feature-card h3 {
+	color: #2c3e50;
+	margin-bottom: 15px;
+	font-size: 1.4rem;
+}
+
+.feature-card p {
+	color: #666;
+	line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+	.features-grid {
+		grid-template-columns: 1fr;
+	}
+	
+	.features-section h2 {
+		font-size: 2rem;
+	}
+}
+</style>
+{% endblock %}

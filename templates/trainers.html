@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+{% block title %}Trainers - MindPair{% endblock %}
+{% block content %}
+<div class="trainers-landing">
+	<div class="hero-section">
+		<div class="hero-content">
+			<h1>🏫 Become a MindPair Trainer</h1>
+			<p>Join our elite network of educators and subject matter experts. Help students achieve academic excellence while building your professional reputation in education.</p>
+			<div class="hero-actions">
+				<a href="/trainer/register" class="btn-primary">Register as Trainer</a>
+				<a href="/trainer/login" class="btn-secondary">Trainer Login</a>
+			</div>
+		</div>
+		<div class="hero-image">
+			<img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=500&auto=format&fit=crop" alt="Professional trainer">
+		</div>
+	</div>
+
+	<div class="features-section">
+		<h2>Why Choose MindPair Training?</h2>
+		<div class="features-grid">
+			<div class="feature-card">
+				<div class="feature-icon">🎓</div>
+				<h3>Elite Student Network</h3>
+				<p>Connect with motivated, high-achieving students from top universities and institutions</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">💰</div>
+				<h3>Competitive Compensation</h3>
+				<p>Earn premium rates for your expertise with flexible payment options</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">📈</div>
+				<h3>Career Advancement</h3>
+				<p>Build your professional portfolio and gain recognition in the education community</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">⏰</div>
+				<h3>Flexible Scheduling</h3>
+				<p>Set your own availability and work when it suits your lifestyle</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">📊</div>
+				<h3>Performance Analytics</h3>
+				<p>Track student progress and receive detailed feedback on your teaching impact</p>
+			</div>
+			<div class="feature-card">
+				<div class="feature-icon">🌟</div>
+				<h3>Professional Development</h3>
+				<p>Access exclusive training resources and networking opportunities</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="subjects-section">
+		<h2>Popular Teaching Subjects</h2>
+		<div class="subjects-grid">
+			<div class="subject-item">
+				<span class="subject-icon">📐</span>
+				<span class="subject-name">Mathematics</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">💻</span>
+				<span class="subject-name">Programming</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">🌐</span>
+				<span class="subject-name">Web Development</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">⚛️</span>
+				<span class="subject-name">Physics</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">🧪</span>
+				<span class="subject-name">Chemistry</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">🧬</span>
+				<span class="subject-name">Biology</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">📊</span>
+				<span class="subject-name">Business/MBA</span>
+			</div>
+			<div class="subject-item">
+				<span class="subject-icon">📚</span>
+				<span class="subject-name">English & Literature</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="testimonials-section">
+		<h2>What Our Trainers Say</h2>
+		<div class="testimonials-grid">
+			<div class="testimonial-card">
+				<div class="testimonial-content">
+					<p>"MindPair has transformed how I connect with students. The platform's matching algorithm ensures I work with motivated learners who value quality education."</p>
+				</div>
+				<div class="testimonial-author">
+					<img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=60&auto=format&fit=crop" alt="Dr. Sarah Johnson">
+					<div>
+						<h4>Dr. Sarah Johnson</h4>
+						<p>Mathematics Professor</p>
+					</div>
+				</div>
+			</div>
+			<div class="testimonial-card">
+				<div class="testimonial-content">
+					<p>"The flexibility and professional network I've built through MindPair have been invaluable. It's more than tutoring—it's a community of educators."</p>
+				</div>
+				<div class="testimonial-author">
+					<img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=60&auto=format&fit=crop" alt="Prof. Michael Chen">
+					<div>
+						<h4>Prof. Michael Chen</h4>
+						<p>Computer Science</p>
+					</div>
+				</div>
+			</div>
+			<div class="testimonial-card">
+				<div class="testimonial-content">
+					<p>"Seeing students' progress and receiving their feedback has been incredibly rewarding. MindPair makes teaching more impactful and enjoyable."</p>
+				</div>
+				<div class="testimonial-author">
+					<img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?q=80&w=60&auto=format&fit=crop" alt="Dr. Emily Rodriguez">
+					<div>
+						<h4>Dr. Emily Rodriguez</h4>
+						<p>Biology Specialist</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="cta-section">
+		<h2>Ready to Start Your Teaching Journey?</h2>
+		<p>Join thousands of educators who are making a difference in students' lives</p>
+		<div class="cta-actions">
+			<a href="/trainer/register" class="btn-primary">Become a Trainer</a>
+			<a href="/contact" class="btn-secondary">Learn More</a>
+		</div>
+	</div>
+</div>
+
+<style>
+.trainers-landing {
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	line-height: 1.6;
+}
+
+.hero-section {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 60px;
+	align-items: center;
+	padding: 80px 40px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	color: white;
+	min-height: 70vh;
+}
+
+.hero-content h1 {
+	font-size: 3.5rem;
+	margin-bottom: 20px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.hero-content p {
+	font-size: 1.3rem;
+	margin-bottom: 30px;
+	opacity: 0.9;
+}
+
+.hero-actions {
+	display: flex;
+	gap: 20px;
+}
+
+.btn-primary, .btn-secondary {
+	padding: 15px 30px;
+	border-radius: 50px;
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 1.1rem;
+	transition: all 0.3s ease;
+	display: inline-block;
+	text-align: center;
+}
+
+.btn-primary {
+	background: rgba(255,255,255,0.2);
+	color: white;
+	border: 2px solid rgba(255,255,255,0.3);
+}
+
+.btn-primary:hover {
+	background: white;
+	color: #667eea;
+	transform: translateY(-2px);
+	box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+.btn-secondary {
+	background: transparent;
+	color: white;
+	border: 2px solid rgba(255,255,255,0.5);
+}
+
+.btn-secondary:hover {
+	background: rgba(255,255,255,0.1);
+	transform: translateY(-2px);
+}
+
+.hero-image img {
+	width: 100%;
+	border-radius: 20px;
+	box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.features-section {
+	padding: 80px 40px;
+	background: #f8f9fa;
+	text-align: center;
+}
+
+.features-section h2 {
+	font-size: 2.5rem;
+	color: #2c3e50;
+	margin-bottom: 50px;
+}
+
+.features-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 30px;
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+.feature-card {
+	background: white;
+	padding: 40px 30px;
+	border-radius: 20px;
+	box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+	transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+	transform: translateY(-10px);
+}
+
+.feature-icon {
+	font-size: 3rem;
+	margin-bottom: 20px;
+}
+
+.feature-card h3 {
+	color: #2c3e50;
+	margin-bottom: 15px;
+	font-size: 1.3rem;
+}
+
+.feature-card p {
+	color: #666;
+	line-height: 1.6;
+}
+
+.subjects-section {
+	padding: 80px 40px;
+	background: white;
+	text-align: center;
+}
+
+.subjects-section h2 {
+	font-size: 2.5rem;
+	color: #2c3e50;
+	margin-bottom: 50px;
+}
+
+.subjects-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 20px;
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+.subject-item {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 15px;
+	padding: 20px;
+	background: #f8f9fa;
+	border-radius: 15px;
+	transition: all 0.3s ease;
+}
+
+.subject-item:hover {
+	background: #667eea;
+	color: white;
+	transform: scale(1.05);
+}
+
+.subject-icon {
+	font-size: 1.5rem;
+}
+
+.subject-name {
+	font-weight: 600;
+	font-size: 1.1rem;
+}
+
+.testimonials-section {
+	padding: 80px 40px;
+	background: #f8f9fa;
+	text-align: center;
+}
+
+.testimonials-section h2 {
+	font-size: 2.5rem;
+	color: #2c3e50;
+	margin-bottom: 50px;
+}
+
+.testimonials-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+	gap: 30px;
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+.testimonial-card {
+	background: white;
+	padding: 30px;
+	border-radius: 20px;
+	box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+	text-align: left;
+}
+
+.testimonial-content p {
+	font-size: 1.1rem;
+	color: #555;
+	font-style: italic;
+	line-height: 1.6;
+	margin-bottom: 20px;
+}
+
+.testimonial-author {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+}
+
+.testimonial-author img {
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.testimonial-author h4 {
+	margin: 0;
+	color: #2c3e50;
+	font-size: 1.1rem;
+}
+
+.testimonial-author p {
+	margin: 5px 0 0 0;
+	color: #666;
+	font-size: 0.9rem;
+}
+
+.cta-section {
+	padding: 80px 40px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	color: white;
+	text-align: center;
+}
+
+.cta-section h2 {
+	font-size: 2.5rem;
+	margin-bottom: 20px;
+	text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.cta-section p {
+	font-size: 1.2rem;
+	margin-bottom: 30px;
+	opacity: 0.9;
+}
+
+.cta-actions {
+	display: flex;
+	justify-content: center;
+	gap: 20px;
+}
+
+@media (max-width: 768px) {
+	.hero-section {
+		grid-template-columns: 1fr;
+		padding: 60px 20px;
+		text-align: center;
+	}
+
+	.hero-content h1 {
+		font-size: 2.5rem;
+	}
+
+	.hero-actions, .cta-actions {
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.features-grid, .testimonials-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.subjects-grid {
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	}
+
+	.btn-primary, .btn-secondary {
+		width: 200px;
+	}
+}
+</style>
+{% endblock %}
+
+
