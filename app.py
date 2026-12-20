@@ -1253,5 +1253,6 @@ def select_trainer(trainer_id):
 	return redirect(url_for('matching'))
 
 if __name__ == '__main__':
-	# Disable reloader to avoid spawning a second process that holds the DB
-	app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False, threaded=False)
+	host = os.getenv("HOST", "0.0.0.0")
+	port = int(os.getenv("PORT", "5000"))
+	app.run(host=host, port=port, debug=os.getenv("FLASK_DEBUG") == "1", use_reloader=False, threaded=True)
