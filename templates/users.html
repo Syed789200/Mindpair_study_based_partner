@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container">
+	<h1>MindPair Community</h1>
+	<p>Browse community members and their study programs.</p>
+	{% if users %}
+	<div class="table-container">
+		<table>
+			<thead>
+				<tr><th>Name</th><th>Course</th><th>Semester</th></tr>
+			</thead>
+			<tbody>
+				{% for member in users %}
+				<tr>
+					<td>{{ member.name }}</td>
+					<td>{{ member.course or "Not specified" }}</td>
+					<td>{{ member.semester or "Not specified" }}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% else %}
+	<p>No community profiles are available yet.</p>
+	{% endif %}
+</section>
+{% endblock %}

@@ -1,38 +1,26 @@
-import sqlite3
-from passlib.hash import pbkdf2_sha256
+import os
 
-conn = sqlite3.connect('mindpair.db')
-conn.row_factory = sqlite3.Row
+from db import get_db_connection
 
-# Check if admin exists
-admin = conn.execute("SELECT * FROM users WHERE email = ? AND role = 'admin'", ('kiranc@gmail.com',)).fetchone()
 
-if admin:
-    print("✅ Admin user found:")
-    print(f"   Name: {admin['name']}")
-    print(f"   Email: {admin['email']}")
-    print(f"   Role: {admin['role']}")
+def main():
+	email = os.getenv("ADMIN_EMAIL")
+	if not email:
+		raise SystemExit("Set ADMIN_EMAIL to check an administrator account.")
 
-    # Test password verification
-    test_password = 'kiru@123'
-    if pbkdf2_sha256.verify(test_password, admin['password_hash']):
-        print("✅ Password verification successful")
-        print("\n🔐 Admin Login Credentials:")
-        print("   Email: kiranc@gmail.com")
-        print("   Password: kiru@123")
-    else:
-        print("❌ Password verification failed")
-else:
-    print("❌ Admin user not found")
-    print("Creating admin user...")
+	conn = get_db_connection()
+	try:
+		admin = conn.execute(
+			"SELECT id FROM users WHERE email = ? AND role = 'admin'", (email,)
+		).fetchone()
+	finally:
+		conn.close()
 
-    # Create admin if not exists
-    password_hash = pbkdf2_sha256.hash('kiru@123')
-    conn.execute(
-        "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)",
-        ('Admin', 'kiranc@gmail.com', password_hash, 'admin')
-    )
-    conn.commit()
-    print("✅ Admin user created successfully")
+	if admin:
+		print("Admin account found.")
+	else:
+		raise SystemExit("No administrator account matches ADMIN_EMAIL.")
 
-conn.close()
+
+if __name__ == "__main__":
+	main()
