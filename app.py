@@ -7,11 +7,17 @@ from passlib.hash import pbkdf2_sha256
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv('SECRET_KEY', 'dev-key')
+secret_key = os.getenv('SECRET_KEY')
+if not secret_key:
+	if os.getenv('VERCEL') == '1':
+		raise RuntimeError('SECRET_KEY must be configured in the Vercel project environment.')
+	secret_key = 'dev-key'
+app.secret_key = secret_key
 
 # Use WAL mode and longer busy timeout to avoid "database is locked"
 def get_db_connection():
-	conn = sqlite3.connect('mindpair.db', timeout=30, check_same_thread=False)
+	database_path = os.getenv('DATABASE_PATH', 'mindpair.db')
+	conn = sqlite3.connect(database_path, timeout=30, check_same_thread=False)
 	conn.row_factory = sqlite3.Row
 	# Pragmas to improve concurrency and reduce locks
 	conn.execute('PRAGMA journal_mode=WAL;')
