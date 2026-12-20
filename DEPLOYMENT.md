@@ -10,33 +10,50 @@ Review Render's current pricing before approving the Blueprint.
 
 1. Keep the existing SQLite file and its verified local backup in a secure
    location. Do not edit or delete either until migration verification passes.
-2. Push the reviewed changes to `main`, then create or sync the Blueprint in
-   Render for `Syed789200/Mindpair_study_based_partner`.
-3. Wait until Render provisions PostgreSQL and the web service. Do not direct
+2. Confirm the latest reviewed commit is on GitHub `main`, then create or sync
+   the Blueprint in Render for `Syed789200/Mindpair_study_based_partner`.
+   Review the PostgreSQL plan cost before applying it.
+3. Wait until Render provisions PostgreSQL and the web service. Keep the web
+   service suspended (or otherwise prevent public registrations) until data
+   import and administrator credential rotation are complete. Do not direct
    real users to the new service yet.
-4. Copy the PostgreSQL **Internal Database URL** from Render into a trusted
-   local shell as `DATABASE_URL`. Do not commit it or paste it into logs.
-5. From a trusted local checkout with the SQLite source file, run:
+4. Choose the database URL for the environment running the importer:
+   - For a trusted local machine, use Render's **External Database URL** and
+     allow only that machine's current public IP in the database's external
+     access settings. The **Internal Database URL** is for services running
+     within Render's private network and normally cannot be reached from a
+     local machine.
+   - Use the **Internal Database URL** only when running the importer from an
+     authorized Render environment that can also access the SQLite source
+     file. Never copy either URL into source control, chat, or logs.
+5. From a trusted local checkout containing the original SQLite file, use a
+   non-echoing shell prompt to provide the external URL, then run:
 
    ```sh
-   export DATABASE_URL='postgresql://...'
-   export PYTHON_DOTENV_DISABLED=1
+   read -rsp "Render External Database URL: " DATABASE_URL
+   printf '\n'
+   export DATABASE_URL PYTHON_DOTENV_DISABLED=1
    python migrate_sqlite_to_postgres.py --source mindpair.db
+   unset DATABASE_URL PYTHON_DOTENV_DISABLED
    ```
 
    The importer refuses to write into non-empty application tables, copies
    users, matches, trainer assignments, quiz questions, answers, and results
-   in foreign-key order, preserves IDs, checks destination row counts, resets
-   ID sequences, and rolls back on failure. The source SQLite file is never
-   modified. The source currently contains one match referencing a user
-   record that is already missing. To preserve the match and satisfy
-   PostgreSQL's foreign key, the importer creates a non-login `archived`
-   placeholder for that missing ID; the original user details cannot be
-   recovered from the SQLite file.
-6. Confirm the importer's per-table counts match the source inventory, then
-   test registration, login, quiz, and matching on the Render URL. Retain the
-   original SQLite file and private backup until the PostgreSQL records and
-   application behavior have been verified.
+   in foreign-key order, preserves IDs, verifies each imported password hash,
+   checks destination row counts, resets ID sequences, and rolls back on
+   failure. PostgreSQL foreign-key constraints validate relationships as
+   records are inserted. The source SQLite file is never modified. The source
+   currently contains one match referencing a user record that is already
+   missing. To preserve the match and satisfy PostgreSQL's foreign key, the
+   importer creates a non-login `archived` placeholder for that missing ID;
+   the original user details cannot be recovered from the SQLite file.
+6. Confirm the importer's per-table counts match the source inventory and its
+   user-hash verification succeeds. Remove any temporary external-IP access
+   rule if it is no longer needed. Rotate the existing admin password as
+   described below, resume the web service, then verify registration, login,
+   admin login, quiz, matching, and static assets at the Render URL. Retain the
+   original SQLite file and private backup until all database and application
+   checks pass.
 
 On startup, the app creates missing tables and applies the versioned profile
 column migration. The WSGI entry point is `app:app`; Render runs:
@@ -50,16 +67,41 @@ trainers; it never deletes users. It is disabled unless
 `ALLOW_TRAINER_SEEDING=1` is set and requires a `TRAINER_SEED_PASSWORD` of at
 least 12 characters. Do not run it against production data.
 
+## Environment variables
+
+| Variable | Where / purpose |
+| --- | --- |
+| `DATABASE_URL` | Required by the app; the Blueprint links it to PostgreSQL. For a local import or admin rotation, supply the database URL only in a trusted shell. |
+| `SECRET_KEY` | Required by the app; Render generates it through the Blueprint. Rotate it in Render if an earlier value was exposed; existing sessions will be invalidated. |
+| `PORT`, `RENDER` | Supplied by Render; do not set manually. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Temporary inputs to `manage_admin.py`; do not save these as persistent service variables. |
+| `MINDPAIR_DB_PATH` | Optional local SQLite path; not needed in production. |
+| `ALLOW_TRAINER_SEEDING`, `TRAINER_SEED_PASSWORD` | Optional sample-data utility controls; leave unset in production. |
+| `HOST`, `FLASK_DEBUG` | Local development settings; Render uses Gunicorn and its assigned port. |
+
 ## Administrator credential rotation
 
 The SQLite import preserves the existing administrator row and password hash.
 Because an older admin helper contained a hard-coded password, rotate that
-password before opening the service to users. Set `DATABASE_URL`,
-`ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (at least 16 characters) through
-a trusted secret manager, then run `python manage_admin.py` against the
-PostgreSQL database. The script only updates an existing administrator; it
-does not create accounts. Remove the temporary `ADMIN_PASSWORD` variable after
-the reset and test login using the new secret without printing it.
+password before opening the service to users. In a trusted Bash shell, provide
+the production database URL and new admin credentials through non-echoing
+prompts, then run the utility:
+
+```sh
+read -rsp "Render PostgreSQL URL: " DATABASE_URL
+printf '\n'
+read -rp "Existing admin email: " ADMIN_EMAIL
+read -rsp "New unique admin password (16+ characters): " ADMIN_PASSWORD
+printf '\n'
+export DATABASE_URL ADMIN_EMAIL ADMIN_PASSWORD PYTHON_DOTENV_DISABLED=1
+python manage_admin.py
+unset DATABASE_URL ADMIN_EMAIL ADMIN_PASSWORD PYTHON_DOTENV_DISABLED
+```
+
+Use the External Database URL for a local shell or the Internal Database URL
+from an authorized Render environment. The script only updates an existing
+administrator; it does not create accounts. Test login using the new password
+without printing it.
 
 ## Secrets and local data
 
@@ -67,8 +109,10 @@ the reset and test login using the new secret without printing it.
 be added to source control. The local `.env` and SQLite database are ignored
 and untracked on the current branch; local working copies are retained.
 Removing them from the current branch does not remove earlier Git history.
-Rotate any credentials that were previously committed, and consider purging
-sensitive history after keeping an independent data backup.
+Rotate any credentials that were previously committed with the provider that
+issued each credential; changing the current Render environment alone does
+not revoke old credentials. Consider purging sensitive history only after
+keeping an independent data backup and coordinating the history rewrite.
 
 Local development uses `mindpair.db` by default; set `MINDPAIR_DB_PATH` to use
 another SQLite file. Set `SECRET_KEY` locally for a stable session key; without

@@ -16,6 +16,20 @@ TABLE_ORDER = (
 )
 
 
+def verify_password_hashes(source_users, target):
+	for user in source_users:
+		migrated_user = target.execute(
+			"SELECT password_hash FROM users WHERE id = ?", (user["id"],)
+		).fetchone()
+		if (
+			not migrated_user
+			or migrated_user["password_hash"] != user["password_hash"]
+		):
+			raise RuntimeError(
+				f"Password hash verification failed for migrated user id {user['id']}."
+			)
+
+
 def migrate(source_path):
 	if not os.getenv("DATABASE_URL"):
 		raise RuntimeError("Export the destination PostgreSQL DATABASE_URL first.")
@@ -68,6 +82,7 @@ def migrate(source_path):
 				continue
 			migrated[table] = (columns, rows)
 
+		source_users = migrated["users"][1]
 		user_ids = {row["id"] for row in migrated["users"][1]}
 		referenced_user_ids = set()
 		for table, columns in (
@@ -127,6 +142,8 @@ def migrate(source_path):
 				)
 			migrated[table] = len(rows)
 
+		verify_password_hashes(source_users, target)
+
 		for table, count in migrated.items():
 			if count:
 				target.execute(
@@ -144,6 +161,8 @@ def migrate(source_path):
 
 	for table, count in migrated.items():
 		print(f"{table}: {count} rows migrated")
+	if "users" in migrated:
+		print(f"{migrated['users']} user password hashes verified")
 	if archived_user_ids:
 		print(f"Archived placeholders created for {len(archived_user_ids)} missing referenced users.")
 	print("SQLite data migration completed.")

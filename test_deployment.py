@@ -16,6 +16,7 @@ os.environ["MINDPAIR_DB_PATH"] = _database_file.name
 import app as mindpair
 from db import get_db_connection
 import manage_admin
+from migrate_sqlite_to_postgres import verify_password_hashes
 from passlib.hash import pbkdf2_sha256
 
 
@@ -243,6 +244,26 @@ class DeploymentSmokeTests(unittest.TestCase):
 			with self.assertRaisesRegex(SystemExit, "No existing administrator"):
 				manage_admin.main()
 		self.assertTrue(connection.closed)
+
+	def test_migration_verifies_password_hashes_without_displaying_them(self):
+		password_hash = pbkdf2_sha256.hash("test-only-user-password")
+
+		class FakeTarget:
+			def execute(self, query, parameters):
+				self.user_id = parameters[0]
+				return self
+
+			def fetchone(self):
+				return {"password_hash": password_hash}
+
+		verify_password_hashes(
+			[{"id": 7, "password_hash": password_hash}], FakeTarget()
+		)
+
+		with self.assertRaisesRegex(RuntimeError, "user id 7"):
+			verify_password_hashes(
+				[{"id": 7, "password_hash": "different-hash"}], FakeTarget()
+			)
 
 
 if __name__ == "__main__":
