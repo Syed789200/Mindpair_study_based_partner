@@ -1,6 +1,9 @@
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 
 
 os.environ.pop("DATABASE_URL", None)
@@ -12,6 +15,7 @@ os.environ["MINDPAIR_DB_PATH"] = _database_file.name
 
 import app as mindpair
 from db import get_db_connection
+import manage_admin
 from passlib.hash import pbkdf2_sha256
 
 
@@ -151,6 +155,94 @@ class DeploymentSmokeTests(unittest.TestCase):
 				response = self.client.get(path)
 				self.assertEqual(response.status_code, 200)
 				response.close()
+
+	def test_admin_password_rotation_updates_existing_admin_only(self):
+		class FakeConnection:
+			def __init__(self):
+				self.connection = self
+				self.updated_hash = None
+				self.committed = False
+				self.closed = False
+
+			def execute(self, query, parameters=()):
+				if query.startswith("SELECT id FROM users"):
+					return self
+				if query.startswith("UPDATE users SET password_hash"):
+					self.updated_hash = parameters[0]
+				return self
+
+			def fetchone(self):
+				return {"id": 42}
+
+			def commit(self):
+				self.committed = True
+
+			def close(self):
+				self.closed = True
+
+			def rollback(self):
+				raise AssertionError("Unexpected rollback")
+
+		password = "test-only-admin-password-2026"
+		connection = FakeConnection()
+		output = StringIO()
+		with (
+			patch.dict(
+				os.environ,
+				{"ADMIN_EMAIL": "admin@example.test", "ADMIN_PASSWORD": password},
+			),
+			patch.object(manage_admin, "DATABASE_URL", "postgresql://test"),
+			patch.object(manage_admin, "IS_POSTGRES", True),
+			patch.object(manage_admin, "get_db_connection", return_value=connection),
+			redirect_stdout(output),
+		):
+			manage_admin.main()
+
+		self.assertTrue(pbkdf2_sha256.verify(password, connection.updated_hash))
+		self.assertTrue(connection.committed)
+		self.assertTrue(connection.closed)
+		self.assertNotIn(password, output.getvalue())
+
+	def test_admin_password_rotation_requires_explicit_postgres_target(self):
+		with (
+			patch.dict(os.environ, {}, clear=True),
+			patch.object(manage_admin, "DATABASE_URL", None),
+			patch.object(manage_admin, "IS_POSTGRES", False),
+			patch.object(manage_admin, "get_db_connection") as connect,
+		):
+			with self.assertRaisesRegex(SystemExit, "production PostgreSQL"):
+				manage_admin.main()
+		connect.assert_not_called()
+
+	def test_admin_password_rotation_does_not_create_missing_admin(self):
+		class EmptyConnection:
+			connection = None
+
+			def execute(self, query, parameters=()):
+				return self
+
+			def fetchone(self):
+				return None
+
+			def close(self):
+				self.closed = True
+
+		connection = EmptyConnection()
+		with (
+			patch.dict(
+				os.environ,
+				{
+					"ADMIN_EMAIL": "missing@example.test",
+					"ADMIN_PASSWORD": "test-only-admin-password-2026",
+				},
+			),
+			patch.object(manage_admin, "DATABASE_URL", "postgresql://test"),
+			patch.object(manage_admin, "IS_POSTGRES", True),
+			patch.object(manage_admin, "get_db_connection", return_value=connection),
+		):
+			with self.assertRaisesRegex(SystemExit, "No existing administrator"):
+				manage_admin.main()
+		self.assertTrue(connection.closed)
 
 
 if __name__ == "__main__":

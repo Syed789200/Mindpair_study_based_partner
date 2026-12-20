@@ -50,6 +50,17 @@ trainers; it never deletes users. It is disabled unless
 `ALLOW_TRAINER_SEEDING=1` is set and requires a `TRAINER_SEED_PASSWORD` of at
 least 12 characters. Do not run it against production data.
 
+## Administrator credential rotation
+
+The SQLite import preserves the existing administrator row and password hash.
+Because an older admin helper contained a hard-coded password, rotate that
+password before opening the service to users. Set `DATABASE_URL`,
+`ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (at least 16 characters) through
+a trusted secret manager, then run `python manage_admin.py` against the
+PostgreSQL database. The script only updates an existing administrator; it
+does not create accounts. Remove the temporary `ADMIN_PASSWORD` variable after
+the reset and test login using the new secret without printing it.
+
 ## Secrets and local data
 
 `SECRET_KEY` and `DATABASE_URL` are configured by the Blueprint and must not
