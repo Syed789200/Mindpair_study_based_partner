@@ -1,4 +1,7 @@
 import os
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -44,6 +47,53 @@ class DeploymentSmokeTests(unittest.TestCase):
 		conn.commit()
 		conn.close()
 
+	def test_vercel_requires_production_database(self):
+		env = os.environ.copy()
+		env.pop("DATABASE_URL", None)
+		env.pop("RENDER", None)
+		env["VERCEL"] = "1"
+		env["SECRET_KEY"] = "test-only-session-key"
+		result = subprocess.run(
+			[sys.executable, "-c", "import db"],
+			cwd=os.path.dirname(__file__),
+			env=env,
+			capture_output=True,
+			text=True,
+			check=False,
+		)
+		self.assertNotEqual(result.returncode, 0)
+		self.assertIn("DATABASE_URL must be configured", result.stderr)
+
+	def test_vercel_requires_production_secret_key(self):
+		env = os.environ.copy()
+		env.pop("DATABASE_URL", None)
+		env.pop("RENDER", None)
+		env.pop("SECRET_KEY", None)
+		env["VERCEL"] = "1"
+		result = subprocess.run(
+			[sys.executable, "-c", "import app"],
+			cwd=os.path.dirname(__file__),
+			env=env,
+			capture_output=True,
+			text=True,
+			check=False,
+		)
+		self.assertNotEqual(result.returncode, 0)
+		self.assertIn("SECRET_KEY must be configured", result.stderr)
+
+	def test_vercel_config_routes_flask_and_includes_frontend_files(self):
+		config_path = os.path.join(os.path.dirname(__file__), "vercel.json")
+		with open(config_path, encoding="utf-8") as config_file:
+			config = json.load(config_file)
+
+		self.assertEqual(config["builds"][0]["src"], "app.py")
+		self.assertEqual(config["builds"][0]["use"], "@vercel/python")
+		self.assertEqual(
+			set(config["builds"][0]["config"]["includeFiles"]),
+			{"templates/**", "static/**"},
+		)
+		self.assertEqual(config["routes"][0]["dest"], "app.py")
+
 	def test_public_pages_and_static_asset(self):
 		for path in (
 			"/",
@@ -66,6 +116,9 @@ class DeploymentSmokeTests(unittest.TestCase):
 			with self.subTest(path=path):
 				response = self.client.get(path)
 				self.assertEqual(response.status_code, 200)
+				if path == "/static/css/styles.css":
+					self.assertIn("text/css", response.content_type)
+					self.assertTrue(response.get_data())
 				response.close()
 
 	def test_register_login_and_matching_routes(self):
@@ -92,6 +145,29 @@ class DeploymentSmokeTests(unittest.TestCase):
 		)
 		self.assertEqual(response.status_code, 302)
 		self.assertEqual(self.client.get("/matching").status_code, 200)
+
+		response = self.client.post(
+			"/select",
+			data={
+				"course": "Biology",
+				"semester": "2",
+				"subjects": "Biology,Chemistry",
+				"daily_time": "90",
+				"duration_type": "months",
+			},
+		)
+		self.assertEqual(response.status_code, 302)
+		conn = get_db_connection()
+		profile = conn.execute(
+			"SELECT course, semester, subjects, preferred_daily_time_minutes "
+			"FROM users WHERE email = ?",
+			("student@example.test",),
+		).fetchone()
+		conn.close()
+		self.assertEqual(profile["course"], "Biology")
+		self.assertEqual(profile["semester"], "2")
+		self.assertEqual(profile["subjects"], "Biology,Chemistry")
+		self.assertEqual(profile["preferred_daily_time_minutes"], 90)
 
 		conn = get_db_connection()
 		conn.execute(

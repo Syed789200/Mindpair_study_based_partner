@@ -4,20 +4,22 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from dotenv import load_dotenv
 from passlib.hash import pbkdf2_sha256
 
-if not os.getenv("RENDER"):
+IS_PRODUCTION = bool(os.getenv("RENDER") or os.getenv("VERCEL"))
+if not IS_PRODUCTION:
 	load_dotenv()
+
+secret_key = os.getenv("SECRET_KEY")
+if not secret_key and IS_PRODUCTION:
+	raise RuntimeError("SECRET_KEY must be configured for production deployments.")
 
 from db import get_db_connection, IntegrityError, IS_POSTGRES
 
 app = Flask(__name__)
-secret_key = os.getenv("SECRET_KEY")
-if not secret_key and os.getenv("RENDER"):
-	raise RuntimeError("SECRET_KEY must be configured for Render deployments.")
 app.secret_key = secret_key or secrets.token_hex(32)
 app.config.update(
 	SESSION_COOKIE_HTTPONLY=True,
 	SESSION_COOKIE_SAMESITE="Lax",
-	SESSION_COOKIE_SECURE=bool(os.getenv("RENDER")),
+	SESSION_COOKIE_SECURE=IS_PRODUCTION,
 )
 
 def init_db():

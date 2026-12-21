@@ -5,9 +5,10 @@ from datetime import datetime
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 IS_POSTGRES = bool(DATABASE_URL)
+IS_PRODUCTION = bool(os.getenv("RENDER") or os.getenv("VERCEL"))
 
-if os.getenv("RENDER") and not DATABASE_URL:
-	raise RuntimeError("DATABASE_URL must be configured for Render deployments.")
+if IS_PRODUCTION and not DATABASE_URL:
+	raise RuntimeError("DATABASE_URL must be configured for production deployments.")
 
 if IS_POSTGRES:
 	import psycopg

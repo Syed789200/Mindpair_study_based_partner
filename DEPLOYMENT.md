@@ -1,4 +1,71 @@
-# Render deployment
+# Deployment
+
+## Vercel Hobby deployment
+
+The Flask entry point is `app.py` (`app:app`). `vercel.json` builds it as a
+Python Function and explicitly includes the Jinja templates and static assets.
+Vercel serves requests through Flask, including `/static/...` paths.
+
+### Persistent database and secrets
+
+Vercel's function filesystem is temporary, so the app must not use its local
+SQLite file in production. Use a free PostgreSQL database on Neon (choose the
+free plan and the pooled connection string). The existing `db.py` automatically
+uses PostgreSQL when `DATABASE_URL` is set and now refuses SQLite on Vercel.
+SQLite remains available for local development.
+
+In the Neon console, create a database and copy its pooled connection string.
+Keep it private. In Vercel, add these environment variables under **Project
+Settings → Environment Variables**:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled PostgreSQL connection string, including `sslmode=require` |
+| `SECRET_KEY` | A new, random secret (for example, generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
+
+Set both for **Production**. Add them for Preview or Development only if those
+environments should access the same database. Do not set `VERCEL`; Vercel
+provides it automatically. Never add either secret to Git or `vercel.json`.
+
+If existing user data must be retained, migrate it before public launch. From a
+trusted machine with the existing SQLite file, install the project
+requirements, provide the Neon URL through a non-echoing shell prompt, and run
+`python migrate_sqlite_to_postgres.py --source mindpair.db`. The script checks
+the import and password hashes. Do not expose the database URL in terminal
+logs, source control, or chat. Back up the SQLite file first.
+
+### Vercel project settings
+
+- **Import repository:** `Syed789200/Mindpair_study_based_partner`
+- **Root Directory:** `.` (repository root)
+- **Framework Preset:** Other
+- **Build and Output Settings:** leave custom Build Command, Output Directory,
+  and Install Command unset; Vercel uses `vercel.json` and installs
+  `requirements.txt`
+- **Python Function entry point:** `app.py`, exporting the Flask object `app`
+- **Environment:** add `DATABASE_URL` and `SECRET_KEY` as above
+
+### Deploy and verify
+
+1. Create a free Neon project and database; copy the **pooled** connection
+   string. Keep its credentials private.
+2. Push this repository to GitHub. In Vercel, select **Add New → Project**,
+   import `Syed789200/Mindpair_study_based_partner`, and use the settings above.
+3. Add `DATABASE_URL` and a unique `SECRET_KEY` to the Production environment.
+   Save the settings and deploy (or redeploy if the Git import deployed before
+   the variables were added).
+4. Open the Vercel deployment URL and verify the home page and
+   `/static/css/styles.css`, then test registration, login, profile editing,
+   study-partner matching, and admin access. Vercel creates a public
+   `https://<project-name>.vercel.app` URL; add a custom domain later if desired.
+5. After changing environment variables, redeploy so the new values are
+   available to the function.
+
+Vercel deployments are not performed by this repository change. A successful
+deployment must be confirmed from the Vercel dashboard and by testing the live
+URL.
+
+## Render deployment
 
 The Blueprint in `render.yaml` provisions the Flask/Gunicorn web service and a
 PostgreSQL database. The web service receives `DATABASE_URL` from that
