@@ -1,36 +1,45 @@
 import os
-import sqlite3
+import secrets
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from dotenv import load_dotenv
 from passlib.hash import pbkdf2_sha256
 
-load_dotenv()
+IS_PRODUCTION = bool(os.getenv("RENDER") or os.getenv("VERCEL"))
+if not IS_PRODUCTION:
+	load_dotenv()
+
+secret_key = os.getenv("SECRET_KEY")
+if not secret_key and IS_PRODUCTION:
+	raise RuntimeError("SECRET_KEY must be configured for production deployments.")
+
+from db import get_db_connection, IntegrityError, IS_POSTGRES
 
 app = Flask(__name__)
-secret_key = os.getenv('SECRET_KEY')
-if not secret_key:
-	if os.getenv('VERCEL') == '1':
-		raise RuntimeError('SECRET_KEY must be configured in the Vercel project environment.')
-	secret_key = 'dev-key'
-app.secret_key = secret_key
-
-# Use WAL mode and longer busy timeout to avoid "database is locked"
-def get_db_connection():
-	database_path = os.getenv('DATABASE_PATH', 'mindpair.db')
-	conn = sqlite3.connect(database_path, timeout=30, check_same_thread=False)
-	conn.row_factory = sqlite3.Row
-	# Pragmas to improve concurrency and reduce locks
-	conn.execute('PRAGMA journal_mode=WAL;')
-	conn.execute('PRAGMA busy_timeout=30000;')
-	conn.execute('PRAGMA synchronous=NORMAL;')
-	return conn
+app.secret_key = secret_key or secrets.token_hex(32)
+app.config.update(
+	SESSION_COOKIE_HTTPONLY=True,
+	SESSION_COOKIE_SAMESITE="Lax",
+	SESSION_COOKIE_SECURE=IS_PRODUCTION,
+)
 
 def init_db():
 	conn = get_db_connection()
+	id_column = (
+		"BIGSERIAL PRIMARY KEY"
+		if IS_POSTGRES
+		else "INTEGER PRIMARY KEY AUTOINCREMENT"
+	)
+	foreign_key_type = "BIGINT" if IS_POSTGRES else "INTEGER"
+	conn.execute("""
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			version INTEGER PRIMARY KEY,
+			applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+		)
+	""")
 	# Base tables
 	conn.execute('''
 		CREATE TABLE IF NOT EXISTS users (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			id {id_column},
 			name TEXT NOT NULL,
 			email TEXT UNIQUE NOT NULL,
 			password_hash TEXT NOT NULL,
@@ -47,12 +56,12 @@ def init_db():
 			mbti_type TEXT,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)
-	''')
+	'''.format(id_column=id_column))
 	conn.execute('''
 		CREATE TABLE IF NOT EXISTS matches (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			user1_id INTEGER NOT NULL,
-			user2_id INTEGER NOT NULL,
+			id {id_column},
+			user1_id {foreign_key_type} NOT NULL,
+			user2_id {foreign_key_type} NOT NULL,
 			compatibility INTEGER NOT NULL,
 			reason TEXT,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -60,14 +69,14 @@ def init_db():
 			FOREIGN KEY (user2_id) REFERENCES users(id),
 			UNIQUE(user1_id, user2_id)
 		)
-	''')
+	'''.format(id_column=id_column, foreign_key_type=foreign_key_type))
 
 	# Trainer-student assignments table
 	conn.execute('''
 		CREATE TABLE IF NOT EXISTS trainer_assignments (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			student_id INTEGER NOT NULL,
-			trainer_id INTEGER NOT NULL,
+			id {id_column},
+			student_id {foreign_key_type} NOT NULL,
+			trainer_id {foreign_key_type} NOT NULL,
 			assigned_by TEXT DEFAULT 'student', -- 'student' or 'admin'
 			assignment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 			status TEXT DEFAULT 'active', -- 'active', 'inactive'
@@ -76,36 +85,36 @@ def init_db():
 			FOREIGN KEY (trainer_id) REFERENCES users(id),
 			UNIQUE(student_id, trainer_id)
 		)
-	''')
+	'''.format(id_column=id_column, foreign_key_type=foreign_key_type))
 
 	# Quiz system tables
 	conn.execute('''
 		CREATE TABLE IF NOT EXISTS quiz_questions (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			id {id_column},
 			question_text TEXT NOT NULL,
 			category TEXT NOT NULL,
 			dimension TEXT NOT NULL,
 			question_order INTEGER DEFAULT 0,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 		)
-	''')
+	'''.format(id_column=id_column))
 
 	conn.execute('''
 		CREATE TABLE IF NOT EXISTS quiz_answers (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			question_id INTEGER NOT NULL,
+			id {id_column},
+			question_id {foreign_key_type} NOT NULL,
 			answer_text TEXT NOT NULL,
 			score_value INTEGER NOT NULL,
 			dimension TEXT NOT NULL,
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 			FOREIGN KEY (question_id) REFERENCES quiz_questions(id)
 		)
-	''')
+	'''.format(id_column=id_column, foreign_key_type=foreign_key_type))
 
 	conn.execute('''
 		CREATE TABLE IF NOT EXISTS quiz_results (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			user_id INTEGER NOT NULL,
+			id {id_column},
+			user_id {foreign_key_type} NOT NULL,
 			mbti_e_score INTEGER DEFAULT 0,
 			mbti_i_score INTEGER DEFAULT 0,
 			mbti_s_score INTEGER DEFAULT 0,
@@ -119,8 +128,43 @@ def init_db():
 			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 			FOREIGN KEY (user_id) REFERENCES users(id)
 		)
-	''')
+	'''.format(id_column=id_column, foreign_key_type=foreign_key_type))
 
+	if not conn.execute("SELECT version FROM schema_migrations WHERE version = 1").fetchone():
+		conn.execute("INSERT INTO schema_migrations (version) VALUES (?)", (1,))
+
+	# Version 2 adds profile fields used by matching to older user tables.
+	if not conn.execute("SELECT version FROM schema_migrations WHERE version = 2").fetchone():
+		if IS_POSTGRES:
+			columns = {
+				row["column_name"]
+				for row in conn.execute(
+					"SELECT column_name FROM information_schema.columns "
+					"WHERE table_schema = current_schema() AND table_name = ?",
+					("users",),
+				).fetchall()
+			}
+		else:
+			columns = {
+				row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+			}
+		legacy_user_columns = {
+			"role": "TEXT DEFAULT 'student'",
+			"age": "INTEGER",
+			"course": "TEXT",
+			"semester": "TEXT",
+			"subjects": "TEXT",
+			"study_style": "TEXT",
+			"availability": "TEXT",
+			"preferred_daily_time_minutes": "INTEGER",
+			"duration_type": "TEXT",
+			"personality_score": "INTEGER DEFAULT 0",
+			"mbti_type": "TEXT",
+		}
+		for column, definition in legacy_user_columns.items():
+			if column not in columns:
+				conn.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
+		conn.execute("INSERT INTO schema_migrations (version) VALUES (?)", (2,))
 	conn.commit()
 	conn.close()
 
@@ -190,7 +234,13 @@ def register():
 		name = request.form.get('name')
 		email = request.form.get('email')
 		password = request.form.get('password')
-		role = request.form.get('role', 'student')
+		role = 'student'
+		if not name or not email or not password:
+			flash('Name, email, and password are required.', 'error')
+			return render_template('register.html')
+		if len(password) < 6:
+			flash('Password must be at least 6 characters long.', 'error')
+			return render_template('register.html')
 		password_hash = pbkdf2_sha256.hash(password)
 		try:
 			conn = get_db_connection()
@@ -202,6 +252,8 @@ def register():
 			conn.close()
 			flash('Registration successful. You can log in now.', 'success')
 			return redirect(url_for('login'))
+		except IntegrityError:
+			flash('Email address is already registered. Please use a different email or try logging in.', 'error')
 		except Exception as exc:
 			flash(f'Registration error: {exc}', 'error')
 	return render_template('register.html')
@@ -243,8 +295,8 @@ def trainer_register():
 			conn.close()
 			flash('Trainer registration successful! Please login to take the trainer quiz.', 'success')
 			return redirect(url_for('trainer_login'))
-		except sqlite3.IntegrityError as exc:
-			if 'UNIQUE constraint failed: users.email' in str(exc):
+		except IntegrityError as exc:
+			if 'users.email' in str(exc) or 'users_email_key' in str(exc):
 				flash('Email address is already registered. Please use a different email or try logging in.', 'error')
 			else:
 				flash(f'Registration error: {str(exc)}', 'error')
@@ -785,7 +837,10 @@ def students_page():
 def users_page():
 	# Basic directory of users
 	conn = get_db_connection()
-	rows = conn.execute("SELECT id, name, email, course, semester FROM users ORDER BY created_at DESC").fetchall()
+	rows = conn.execute(
+		"SELECT id, name, email, course, semester FROM users "
+		"WHERE role <> 'archived' ORDER BY created_at DESC"
+	).fetchall()
 	conn.close()
 	return render_template('users.html', users=rows)
 
@@ -1086,14 +1141,19 @@ def admin_quiz_results():
 
 	# Get quiz statistics
 	total_quiz_results = len(quiz_results)
+	total_students = conn.execute(
+		"SELECT COUNT(*) AS count FROM users WHERE role = 'student'"
+	).fetchone()['count']
 	avg_personality_score = 0
 	if quiz_results:
 		avg_personality_score = sum(result['total_score'] for result in quiz_results) / len(quiz_results)
 
 	conn.close()
 
+	stats = {'total_students': total_students}
 	return render_template('admin_quiz_results.html', user=user, quiz_results=quiz_results,
-						 total_quiz_results=total_quiz_results, avg_personality_score=round(avg_personality_score, 1))
+						 total_quiz_results=total_quiz_results, avg_personality_score=round(avg_personality_score, 1),
+						 stats=stats)
 
 @app.route('/admin/matches')
 def admin_matches():
@@ -1173,7 +1233,9 @@ def admin_analytics():
 	analytics['active_assignments'] = conn.execute("SELECT COUNT(*) as count FROM trainer_assignments WHERE status = 'active'").fetchone()['count']
 
 	# Recent activity (last 30 days)
-	thirty_days_ago = conn.execute("SELECT datetime('now', '-30 days')").fetchone()[0]
+	thirty_days_ago = conn.execute(
+		"SELECT datetime('now', '-30 days') AS thirty_days_ago"
+	).fetchone()["thirty_days_ago"]
 	analytics['recent_users'] = conn.execute("SELECT COUNT(*) as count FROM users WHERE created_at >= ?", (thirty_days_ago,)).fetchone()['count']
 	analytics['recent_quiz_results'] = conn.execute("SELECT COUNT(*) as count FROM quiz_results WHERE created_at >= ?", (thirty_days_ago,)).fetchone()['count']
 	analytics['recent_matches'] = conn.execute("SELECT COUNT(*) as count FROM matches WHERE created_at >= ?", (thirty_days_ago,)).fetchone()['count']
@@ -1259,5 +1321,6 @@ def select_trainer(trainer_id):
 	return redirect(url_for('matching'))
 
 if __name__ == '__main__':
-	# Disable reloader to avoid spawning a second process that holds the DB
-	app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False, threaded=False)
+	host = os.getenv("HOST", "0.0.0.0")
+	port = int(os.getenv("PORT", "5000"))
+	app.run(host=host, port=port, debug=os.getenv("FLASK_DEBUG") == "1", use_reloader=False, threaded=True)

@@ -1,36 +1,7 @@
-import sqlite3
+import os
 from passlib.hash import pbkdf2_sha256
 
-conn = sqlite3.connect('mindpair.db')
-conn.row_factory = sqlite3.Row
-
-# First, remove all users except "sayed"
-print("Removing all users except 'sayed'...")
-
-# Get the user named "sayed" if exists
-sayed_user = conn.execute("SELECT id FROM users WHERE name = 'sayed'").fetchone()
-
-if sayed_user:
-    print(f"Found user 'sayed' with ID: {sayed_user['id']}")
-
-    # Delete all quiz results for users other than sayed
-    conn.execute("DELETE FROM quiz_results WHERE user_id != ?", (sayed_user['id'],))
-
-    # Delete all matches involving users other than sayed
-    conn.execute("DELETE FROM matches WHERE user1_id != ? AND user2_id != ?", (sayed_user['id'], sayed_user['id']))
-
-    # Delete all users except sayed
-    conn.execute("DELETE FROM users WHERE id != ?", (sayed_user['id'],))
-
-    print("Removed all users except 'sayed'")
-else:
-    print("User 'sayed' not found. Removing all users...")
-    # If sayed doesn't exist, remove all users
-    conn.execute("DELETE FROM quiz_results")
-    conn.execute("DELETE FROM matches")
-    conn.execute("DELETE FROM users")
-
-conn.commit()
+from db import get_db_connection
 
 # List of 10 trainers to add
 trainers = [
@@ -46,46 +17,61 @@ trainers = [
     {'name': 'Dr. Thomas Brown', 'email': 'thomas.brown@example.com', 'subjects': 'Statistics,Mathematics', 'experience': '13 years', 'availability': 'Afternoons'}
 ]
 
-print("\nAdding 10 new trainers...")
 
-# Add trainers to database
-for trainer in trainers:
-    password_hash = pbkdf2_sha256.hash('trainer123')
+def main():
+    if os.getenv("ALLOW_TRAINER_SEEDING") != "1":
+        raise SystemExit("Set ALLOW_TRAINER_SEEDING=1 to add the sample trainers.")
+    password = os.getenv("TRAINER_SEED_PASSWORD")
+    if not password or len(password) < 12:
+        raise SystemExit("Set a unique TRAINER_SEED_PASSWORD of at least 12 characters.")
+
+    conn = get_db_connection()
+    added = 0
     try:
-        conn.execute('''
-            INSERT INTO users (name, email, password_hash, role, subjects, study_style, availability)
-            VALUES (?, ?, ?, 'trainer', ?, ?, ?)
-        ''', (
-            trainer['name'],
-            trainer['email'],
-            password_hash,
-            trainer['subjects'],
-            trainer['experience'],
-            trainer['availability']
-        ))
-        print(f'Added trainer: {trainer["name"]}')
-    except sqlite3.IntegrityError as e:
-        print(f'Error adding {trainer["name"]}: {e}')
+        for trainer in trainers:
+            existing = conn.execute(
+                "SELECT id FROM users WHERE email = ?", (trainer["email"],)
+            ).fetchone()
+            if existing:
+                continue
+            conn.execute(
+                """
+                INSERT INTO users
+                    (name, email, password_hash, role, subjects, study_style, availability)
+                VALUES (?, ?, ?, 'trainer', ?, ?, ?)
+                """,
+                (
+                    trainer["name"],
+                    trainer["email"],
+                    pbkdf2_sha256.hash(password),
+                    trainer["subjects"],
+                    trainer["experience"],
+                    trainer["availability"],
+                ),
+            )
+            added += 1
+        conn.commit()
+        totals = {
+            role: conn.execute(
+                "SELECT COUNT(*) AS count FROM users WHERE role = ?", (role,)
+            ).fetchone()["count"]
+            for role in ("student", "trainer", "admin")
+        }
+        total_users = conn.execute(
+            "SELECT COUNT(*) AS count FROM users"
+        ).fetchone()["count"]
+    except Exception:
+        conn.connection.rollback()
+        raise
+    finally:
+        conn.close()
 
-conn.commit()
+    print(f"Added {added} trainer accounts; no existing accounts were removed.")
+    print(
+        f"Users: {total_users} total, {totals['student']} students, "
+        f"{totals['trainer']} trainers, {totals['admin']} admins."
+    )
 
-# Verify the changes
-total_users = conn.execute("SELECT COUNT(*) as count FROM users").fetchone()['count']
-total_trainers = conn.execute("SELECT COUNT(*) as count FROM users WHERE role = 'trainer'").fetchone()['count']
-total_students = conn.execute("SELECT COUNT(*) as count FROM users WHERE role = 'student'").fetchone()['count']
-total_admins = conn.execute("SELECT COUNT(*) as count FROM users WHERE role = 'admin'").fetchone()['count']
 
-print("\nDatabase summary:")
-print(f"Total users: {total_users}")
-print(f"Students: {total_students}")
-print(f"Trainers: {total_trainers}")
-print(f"Admins: {total_admins}")
-
-# List all users
-users_list = conn.execute("SELECT name, email, role FROM users ORDER BY role, name").fetchall()
-print("\nAll users in database:")
-for user in users_list:
-    print(f"- {user['name']} ({user['email']}) - {user['role']}")
-
-conn.close()
-print("\nDatabase setup completed successfully!")
+if __name__ == "__main__":
+    main()
