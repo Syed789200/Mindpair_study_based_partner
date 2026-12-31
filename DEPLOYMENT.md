@@ -77,37 +77,57 @@ URL.
 
 ## Render deployment
 
-The Blueprint in `render.yaml` provisions the Flask/Gunicorn web service and a
-PostgreSQL database. The web service receives `DATABASE_URL` from that
-database, and Render generates `SECRET_KEY`. The PostgreSQL `basic-256mb` plan
-is paid and persistent; the web service is on the free plan and may spin down.
-Review Render's current pricing before approving the Blueprint.
+The Blueprint in `render.yaml` provisions a free Flask/Gunicorn Web Service,
+generates `SECRET_KEY`, and prompts you to provide `DATABASE_URL`. The Flask
+entry point is `app:app`; the start command runs one Gunicorn worker with four
+threads and the health check uses `/healthz`.
+
+The Blueprint intentionally does not create a Render PostgreSQL database:
+Render's managed PostgreSQL plans may incur charges. For a no-cost setup,
+create a PostgreSQL database with a provider that currently offers a free
+tier (for example, Neon), then paste its pooled connection URL into the
+Blueprint's `DATABASE_URL` prompt. Include `sslmode=require` when required by
+the provider. A free Render Web Service can spin down when idle, and free
+database plans may have limits or expiration; review current provider terms
+and keep backups. SQLite is retained for local development only and must not
+be used by the production service.
+
+The service health check calls `/healthz`, which verifies the configured
+production secret, connects to PostgreSQL, applies missing schema migrations,
+and runs `SELECT 1`. Database initialization is deferred until the first
+request and serialized across service instances with a PostgreSQL advisory
+lock. Connection attempts use a finite timeout.
 
 ## Deploy and migrate existing data
 
 1. Keep the existing SQLite file and its verified local backup in a secure
    location. Do not edit or delete either until migration verification passes.
-2. Confirm the latest reviewed commit is on GitHub `main`, then create or sync
-   the Blueprint in Render for `Syed789200/Mindpair_study_based_partner`.
-   Review the PostgreSQL plan cost before applying it.
-3. Wait until Render provisions PostgreSQL and the web service. Keep the web
-   service suspended (or otherwise prevent public registrations) until data
-   import and administrator credential rotation are complete. Do not direct
-   real users to the new service yet.
+2. Create a free PostgreSQL database with a provider that currently offers a
+   free tier (Neon is one option). Copy its pooled connection URL and ensure
+   SSL is required. Then in Render choose **New → Blueprint**, connect
+   `Syed789200/Mindpair_study_based_partner`, and select branch
+   `copilot/vercel-deploy` (or `main` after merging this branch). Select the
+   free Web Service plan and enter the PostgreSQL URL when Render prompts for
+   `DATABASE_URL`. Render generates `SECRET_KEY`. Do not put either value in
+   source control.
+3. Before directing users to the service, visit `/healthz` and confirm it
+   returns HTTP 200 with `status: "ok"`. If migrating existing data, keep the
+   service private or prevent registrations until import and administrator
+   credential rotation are complete.
 4. Choose the database URL for the environment running the importer:
-   - For a trusted local machine, use Render's **External Database URL** and
-     allow only that machine's current public IP in the database's external
-     access settings. The **Internal Database URL** is for services running
-     within Render's private network and normally cannot be reached from a
-     local machine.
-   - Use the **Internal Database URL** only when running the importer from an
-     authorized Render environment that can also access the SQLite source
-     file. Never copy either URL into source control, chat, or logs.
+   - For a trusted local machine, use the database provider's external
+     connection URL and restrict network access to that machine where
+     supported. If using a Render-managed database, its **Internal Database
+     URL** is for services within Render's private network; the **External
+     Database URL** is for trusted external import clients.
+   - Use an internal URL only from an authorized Render environment that can
+     also access the SQLite source file. Never copy any database URL into
+     source control, chat, or logs.
 5. From a trusted local checkout containing the original SQLite file, use a
    non-echoing shell prompt to provide the external URL, then run:
 
    ```sh
-   read -rsp "Render External Database URL: " DATABASE_URL
+   read -rsp "PostgreSQL Database URL: " DATABASE_URL
    printf '\n'
    export DATABASE_URL PYTHON_DOTENV_DISABLED=1
    python migrate_sqlite_to_postgres.py --source mindpair.db
@@ -132,8 +152,8 @@ Review Render's current pricing before approving the Blueprint.
    original SQLite file and private backup until all database and application
    checks pass.
 
-On startup, the app creates missing tables and applies the versioned profile
-column migration. The WSGI entry point is `app:app`; Render runs:
+On the first request, the app creates missing tables and applies the versioned
+profile column migration. The WSGI entry point is `app:app`; Render runs:
 
 ```sh
 gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
@@ -148,7 +168,7 @@ least 12 characters. Do not run it against production data.
 
 | Variable | Where / purpose |
 | --- | --- |
-| `DATABASE_URL` | Required by the app; the Blueprint links it to PostgreSQL. For a local import or admin rotation, supply the database URL only in a trusted shell. |
+| `DATABASE_URL` | Required by the app; enter the PostgreSQL URL when applying the Blueprint. For a local import or admin rotation, supply the database URL only in a trusted shell. |
 | `SECRET_KEY` | Required by the app; Render generates it through the Blueprint. Rotate it in Render if an earlier value was exposed; existing sessions will be invalidated. |
 | `PORT`, `RENDER` | Supplied by Render; do not set manually. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Temporary inputs to `manage_admin.py`; do not save these as persistent service variables. |

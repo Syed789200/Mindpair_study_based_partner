@@ -61,7 +61,11 @@ def get_db_connection():
 		raise RuntimeError("DATABASE_URL must be configured for production deployments.")
 
 	if IS_POSTGRES:
-		connection = psycopg.connect(DATABASE_URL, row_factory=postgres_row_factory)
+		connection = psycopg.connect(
+			DATABASE_URL,
+			connect_timeout=10,
+			row_factory=postgres_row_factory,
+		)
 	else:
 		database_path = os.getenv(
 			"MINDPAIR_DB_PATH",

@@ -35,6 +35,14 @@ _database_initialization_lock = Lock()
 
 def init_db():
 	conn = get_db_connection()
+	try:
+		initialize_database_schema(conn)
+	finally:
+		conn.close()
+
+def initialize_database_schema(conn):
+	if IS_POSTGRES:
+		conn.execute("SELECT pg_advisory_xact_lock(734829105)")
 	id_column = (
 		"BIGSERIAL PRIMARY KEY"
 		if IS_POSTGRES
@@ -177,7 +185,6 @@ def init_db():
 				conn.execute(f"ALTER TABLE users ADD COLUMN {column} {definition}")
 		conn.execute("INSERT INTO schema_migrations (version) VALUES (?)", (2,))
 	conn.commit()
-	conn.close()
 
 def ensure_database_initialized():
 	global _database_initialized

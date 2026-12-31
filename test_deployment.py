@@ -108,6 +108,21 @@ class DeploymentSmokeTests(unittest.TestCase):
 		)
 		self.assertEqual(config["routes"][0]["dest"], "app.py")
 
+	def test_render_blueprint_uses_free_web_service_and_external_database(self):
+		config_path = os.path.join(os.path.dirname(__file__), "render.yaml")
+		with open(config_path, encoding="utf-8") as config_file:
+			config = config_file.read()
+
+		self.assertIn("plan: free", config)
+		self.assertIn(
+			"startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120",
+			config,
+		)
+		self.assertIn("healthCheckPath: /healthz", config)
+		self.assertIn("key: SECRET_KEY\n        generateValue: true", config)
+		self.assertIn("key: DATABASE_URL\n        sync: false", config)
+		self.assertNotIn("\ndatabases:", config)
+
 	def test_public_pages_and_static_asset(self):
 		for path in (
 			"/",
