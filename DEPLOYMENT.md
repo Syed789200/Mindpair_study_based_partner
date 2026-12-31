@@ -24,8 +24,17 @@ Settings → Environment Variables**:
 | `SECRET_KEY` | A new, random secret (for example, generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
 
 Set both for **Production**. Add them for Preview or Development only if those
-environments should access the same database. Do not set `VERCEL`; Vercel
-provides it automatically. Never add either secret to Git or `vercel.json`.
+environments should access a database; use a separate preview database rather
+than production data when possible. A Preview deployment without these
+variables reports an unhealthy status at `/healthz` and returns an explicit
+503 for application routes. Do not set `VERCEL`; Vercel provides it
+automatically. Never add either secret to Git or `vercel.json`.
+
+The `/healthz` endpoint checks production configuration, initializes the
+schema, and verifies a database query. It returns HTTP 200 only when the
+database is reachable and the production session secret is configured; on
+database failure it returns HTTP 503 and writes the detailed exception to the
+function logs without exposing credentials in the response.
 
 If existing user data must be retained, migrate it before public launch. From a
 trusted machine with the existing SQLite file, install the project
@@ -54,8 +63,9 @@ logs, source control, or chat. Back up the SQLite file first.
 3. Add `DATABASE_URL` and a unique `SECRET_KEY` to the Production environment.
    Save the settings and deploy (or redeploy if the Git import deployed before
    the variables were added).
-4. Open the Vercel deployment URL and verify the home page and
-   `/static/css/styles.css`, then test registration, login, profile editing,
+4. Open `/healthz` on the Vercel deployment and confirm it returns HTTP 200
+   with `status: "ok"`. Then verify the home page and `/static/css/styles.css`,
+   and test registration, login, profile editing,
    study-partner matching, and admin access. Vercel creates a public
    `https://<project-name>.vercel.app` URL; add a custom domain later if desired.
 5. After changing environment variables, redeploy so the new values are
