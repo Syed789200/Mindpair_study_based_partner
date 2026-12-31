@@ -7,9 +7,6 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 IS_POSTGRES = bool(DATABASE_URL)
 IS_PRODUCTION = bool(os.getenv("RENDER") or os.getenv("VERCEL"))
 
-if IS_PRODUCTION and not DATABASE_URL:
-	raise RuntimeError("DATABASE_URL must be configured for production deployments.")
-
 if IS_POSTGRES:
 	import psycopg
 	from psycopg.rows import dict_row
@@ -60,6 +57,9 @@ class DatabaseConnection:
 
 
 def get_db_connection():
+	if IS_PRODUCTION and not DATABASE_URL:
+		raise RuntimeError("DATABASE_URL must be configured for production deployments.")
+
 	if IS_POSTGRES:
 		connection = psycopg.connect(DATABASE_URL, row_factory=postgres_row_factory)
 	else:

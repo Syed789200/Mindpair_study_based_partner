@@ -34,6 +34,7 @@ class DeploymentSmokeTests(unittest.TestCase):
 
 	def setUp(self):
 		self.client = mindpair.app.test_client()
+		mindpair.ensure_database_initialized()
 		conn = get_db_connection()
 		for table in (
 			"trainer_assignments",
@@ -54,7 +55,11 @@ class DeploymentSmokeTests(unittest.TestCase):
 		env["VERCEL"] = "1"
 		env["SECRET_KEY"] = "test-only-session-key"
 		result = subprocess.run(
-			[sys.executable, "-c", "import db"],
+			[
+				sys.executable,
+				"-c",
+				"from db import get_db_connection; get_db_connection()",
+			],
 			cwd=os.path.dirname(__file__),
 			env=env,
 			capture_output=True,
@@ -70,16 +75,25 @@ class DeploymentSmokeTests(unittest.TestCase):
 		env.pop("RENDER", None)
 		env.pop("SECRET_KEY", None)
 		env["VERCEL"] = "1"
+		env["PYTHONPATH"] = os.path.dirname(__file__)
 		result = subprocess.run(
-			[sys.executable, "-c", "import app"],
+			[
+				sys.executable,
+				"-c",
+				"import app; client = app.app.test_client(); "
+				"health = client.get('/healthz'); homepage = client.get('/'); "
+				"assert health.status_code == 503; "
+				"assert health.json['checks']['secret_key'] == 'missing'; "
+				"assert health.json['checks']['database_url'] == 'missing'; "
+				"assert homepage.status_code == 503",
+			],
 			cwd=os.path.dirname(__file__),
 			env=env,
 			capture_output=True,
 			text=True,
 			check=False,
 		)
-		self.assertNotEqual(result.returncode, 0)
-		self.assertIn("SECRET_KEY must be configured", result.stderr)
+		self.assertEqual(result.returncode, 0, result.stderr)
 
 	def test_vercel_config_routes_flask_and_includes_frontend_files(self):
 		config_path = os.path.join(os.path.dirname(__file__), "vercel.json")
@@ -120,6 +134,21 @@ class DeploymentSmokeTests(unittest.TestCase):
 					self.assertIn("text/css", response.content_type)
 					self.assertTrue(response.get_data())
 				response.close()
+
+	def test_health_endpoint_checks_database_and_configuration(self):
+		response = self.client.get("/healthz")
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(
+			response.get_json(),
+			{
+				"status": "ok",
+				"checks": {
+					"secret_key": "configured",
+					"database_url": "missing",
+					"database": "connected",
+				},
+			},
+		)
 
 	def test_register_login_and_matching_routes(self):
 		response = self.client.post(

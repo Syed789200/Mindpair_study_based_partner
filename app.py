@@ -1,6 +1,17 @@
 import os
 import secrets
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from threading import Lock
+from flask import (
+	Flask,
+	abort,
+	flash,
+	jsonify,
+	redirect,
+	render_template,
+	request,
+	session,
+	url_for,
+)
 from dotenv import load_dotenv
 from passlib.hash import pbkdf2_sha256
 
@@ -9,10 +20,7 @@ if not IS_PRODUCTION:
 	load_dotenv()
 
 secret_key = os.getenv("SECRET_KEY")
-if not secret_key and IS_PRODUCTION:
-	raise RuntimeError("SECRET_KEY must be configured for production deployments.")
-
-from db import get_db_connection, IntegrityError, IS_POSTGRES
+from db import DATABASE_URL, get_db_connection, IntegrityError, IS_POSTGRES
 
 app = Flask(__name__)
 app.secret_key = secret_key or secrets.token_hex(32)
@@ -21,6 +29,9 @@ app.config.update(
 	SESSION_COOKIE_SAMESITE="Lax",
 	SESSION_COOKIE_SECURE=IS_PRODUCTION,
 )
+
+_database_initialized = False
+_database_initialization_lock = Lock()
 
 def init_db():
 	conn = get_db_connection()
@@ -168,8 +179,45 @@ def init_db():
 	conn.commit()
 	conn.close()
 
-# Initialize database on startup
-init_db()
+def ensure_database_initialized():
+	global _database_initialized
+	if _database_initialized:
+		return
+	with _database_initialization_lock:
+		if not _database_initialized:
+			init_db()
+			_database_initialized = True
+
+@app.before_request
+def prepare_request():
+	if request.endpoint == "health":
+		return
+	if IS_PRODUCTION and not secret_key:
+		abort(503, description="SECRET_KEY must be configured for production deployments.")
+	ensure_database_initialized()
+
+@app.route('/healthz')
+def health():
+	checks = {
+		"secret_key": "configured" if secret_key else "missing",
+		"database_url": "configured" if DATABASE_URL else "missing",
+		"database": "unchecked",
+	}
+	try:
+		ensure_database_initialized()
+		conn = get_db_connection()
+		conn.execute("SELECT 1").fetchone()
+		conn.close()
+		checks["database"] = "connected"
+	except Exception as exc:
+		app.logger.exception("Health check failed")
+		checks["database"] = "unavailable"
+		checks["database_error"] = type(exc).__name__
+		return jsonify(status="unhealthy", checks=checks), 503
+
+	if IS_PRODUCTION and not secret_key:
+		return jsonify(status="unhealthy", checks=checks), 503
+	return jsonify(status="ok", checks=checks), 200
 
 # Helpers
 
